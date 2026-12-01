@@ -78,12 +78,14 @@ export default function BusinessesList() {
   return (
     <div className='space-y-4'>
       <div className='flex flex-wrap-reverse items-center justify-end gap-3 pr-3 max-sm:justify-center'>
-        <SortDropdown
-          sortBy={filter.sort.sortBy}
-          sortDirection={filter.sort.sortDirection}
-          sortOptions={businessSortOptions}
-          setSortFilter={setBusinessSortFilter}
-        />
+        <div className='max-lg:hidden'>
+          <SortDropdown
+            sortBy={filter.sort.sortBy}
+            sortDirection={filter.sort.sortDirection}
+            sortOptions={businessSortOptions}
+            setSortFilter={setBusinessSortFilter}
+          />
+        </div>
         <ListTypeChangeButtons listType={listType} setListType={setListType} />
       </div>
       <div

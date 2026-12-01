@@ -8,6 +8,8 @@ import FiltersCard from '@/app/components/filters';
 import FiltersDisplay from '@/app/components/filters/FiltersDisplay';
 import ReviewsList from '@/app/components/reviewsList/ReviewsList';
 import ScrollUp from '@/app/components/ScrollUp';
+import SortDropdown from '@/app/components/SortDropdown';
+import { reviewSortOptions } from '@/app/constants/sortDropdownOptions';
 import useReviewFilterAccordionItemsList from '@/app/hooks/useReviewFilterAccordionItemsList';
 import useReviewFiltersDisplayList from '@/app/hooks/useReviewFiltersDisplayList';
 import {
@@ -17,6 +19,7 @@ import {
 import {
   resetReviewFilters,
   setReviewSearchFilter,
+  setReviewSortFilter,
 } from '@/app/redux/features/slices/reviewsFilterSlice';
 import { useAppDispatch, useAppSelector } from '@/app/redux/store';
 import { DisplayFilterType } from '@/app/types/filter/EntityFilterType';
@@ -27,6 +30,7 @@ export default function ReviewsPage() {
   const searchParams = useSearchParams();
 
   const page = useAppSelector((state) => state.pagination);
+  const sortFilter = useAppSelector((state) => state.reviewsFilter);
 
   const pageIndex = searchParams.get('pageIndex') || 1;
   const pageSize = searchParams.get('pageSize') || 6;
@@ -63,9 +67,19 @@ export default function ReviewsPage() {
             <FiltersDisplay filters={reviewsFiltersDisplay} />
           }
           resetFilters={resetReviewFilters}
-          hasActiveFilters={reviewsFiltersDisplay.some((filter) =>
-            filter.filterValues.some((value) => value.label !== 'All')
-          )}
+          activeFiltersCount={
+            reviewsFiltersDisplay
+              .flatMap((filter) => filter.filterValues)
+              .filter((value) => value.label !== 'All').length
+          }
+          sortControl={
+            <SortDropdown
+              sortBy={sortFilter.sort.sortBy}
+              sortDirection={sortFilter.sort.sortDirection}
+              sortOptions={reviewSortOptions}
+              setSortFilter={setReviewSortFilter}
+            />
+          }
           filterAccordionItems={filterAccordionItems}
           setSearchFilter={setReviewSearchFilter}
           searchPlaceholder='Search reviews'

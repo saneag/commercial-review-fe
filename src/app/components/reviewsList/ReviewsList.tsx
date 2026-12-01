@@ -79,12 +79,14 @@ export default function ReviewsList({
         {showAllReviewsLink && <ShowAllReviewsLink />}
         {showListTypeChangeButtons && (
           <div className='flex w-full flex-wrap-reverse justify-between gap-3 max-sm:justify-center'>
-            <SortDropdown
-              sortBy={filter.sort.sortBy}
-              sortDirection={filter.sort.sortDirection}
-              sortOptions={reviewSortOptions}
-              setSortFilter={setReviewSortFilter}
-            />
+            <div className='max-lg:hidden'>
+              <SortDropdown
+                sortBy={filter.sort.sortBy}
+                sortDirection={filter.sort.sortDirection}
+                sortOptions={reviewSortOptions}
+                setSortFilter={setReviewSortFilter}
+              />
+            </div>
             <ListTypeChangeButtons
               listType={listType}
               setListType={setListType}
