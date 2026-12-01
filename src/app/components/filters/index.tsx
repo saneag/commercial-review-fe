@@ -1,8 +1,9 @@
-import { ReactNode, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 
 import { History, SlidersHorizontal } from 'lucide-react';
 
 import FiltersAccordion from '@/app/components/filters/filtersAccordion';
+import FiltersCardSkeleton from '@/app/components/filters/FiltersCardSkeleton';
 import SearchInput from '@/app/components/SearchInput';
 import { Badge } from '@/app/components/ui/badge';
 import { Button } from '@/app/components/ui/button';
@@ -16,6 +17,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/app/components/ui/sheet';
+import useHasMounted from '@/app/hooks/useHasMounted';
 import { useAppDispatch } from '@/app/redux/store';
 import {
   ResetFiltersType,
@@ -30,6 +32,7 @@ interface FiltersCardProps {
   filtersDisplayChildren: ReactNode;
   sortControl?: ReactNode;
   setSearchFilter: SearchFilterType;
+  currentSearch: string;
   searchPlaceholder?: string;
 }
 
@@ -40,13 +43,22 @@ export default function FiltersCard({
   filtersDisplayChildren,
   sortControl,
   setSearchFilter,
+  currentSearch,
   searchPlaceholder,
 }: FiltersCardProps) {
   const dispatch = useAppDispatch();
+  const hasMounted = useHasMounted();
 
   const [search, setSearch] = useState('');
 
   const hasActiveFilters = activeFiltersCount > 0;
+
+  // Reflect searches applied from outside the input (URL, reset).
+  useEffect(() => {
+    setSearch((current) =>
+      current.trim() === currentSearch ? current : currentSearch
+    );
+  }, [currentSearch]);
 
   const onSearch = (value: string) => {
     dispatch(setSearchFilter(value.trim()));
@@ -76,6 +88,10 @@ export default function FiltersCard({
       placeholder={searchPlaceholder || 'Search'}
     />
   );
+
+  if (!hasMounted) {
+    return <FiltersCardSkeleton />;
+  }
 
   return (
     <>

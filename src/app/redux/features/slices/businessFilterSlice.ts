@@ -95,6 +95,9 @@ const businessFilterSlice = createSlice({
         sortDirection: SortDirectionEnum.Ascending,
       };
     },
+    setBusinessFilters(_state, action: PayloadAction<BusinessFilterType>) {
+      return action.payload;
+    },
     resetBusinessFilters(state) {
       Object.assign(state, initialState);
     },
@@ -111,6 +114,7 @@ export const {
   removeBusinessRatingFilter,
   removeBusinessCategoryFilter,
   resetBusinessFilters,
+  setBusinessFilters,
 } = businessFilterSlice.actions;
 
 export default businessFilterSlice.reducer;

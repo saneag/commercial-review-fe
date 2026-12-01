@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 
 import { MessageSquare } from 'lucide-react';
-
 import { useParams } from 'next/navigation';
 
+import ListToolbarSkeleton from '@/app/components/ListToolbarSkeleton';
 import ListTypeChangeButtons from '@/app/components/ListTypeChangeButtons';
 import ListPagination from '@/app/components/pagination/ListPagination';
 import PersonalReviewCard from '@/app/components/reviewsList/personalReviewCard/PersonalReviewCard';
@@ -23,11 +23,13 @@ import { showToastError } from '@/app/utils/showToastMessage';
 interface ReviewsListProps {
   showListTypeChangeButtons?: boolean;
   showAllReviewsLink?: boolean;
+  skip?: boolean;
 }
 
 export default function ReviewsList({
   showListTypeChangeButtons = false,
   showAllReviewsLink = false,
+  skip = false,
 }: ReviewsListProps) {
   const dispatch = useAppDispatch();
   const { businessId } = useParams();
@@ -43,6 +45,7 @@ export default function ReviewsList({
     data: reviews,
     isError,
     isSuccess,
+    isLoading,
   } = useGetReviewsByBusinessIdQuery(
     {
       businessId: Number(businessId),
@@ -55,7 +58,7 @@ export default function ReviewsList({
         sortDirection: filter.sort.sortDirection,
       },
     },
-    { refetchOnMountOrArgChange: true }
+    { refetchOnMountOrArgChange: true, skip }
   );
 
   useEffect(() => {
@@ -79,18 +82,24 @@ export default function ReviewsList({
         {showAllReviewsLink && <ShowAllReviewsLink />}
         {showListTypeChangeButtons && (
           <div className='flex w-full flex-wrap-reverse justify-between gap-3 max-sm:justify-center'>
-            <div className='max-lg:hidden'>
-              <SortDropdown
-                sortBy={filter.sort.sortBy}
-                sortDirection={filter.sort.sortDirection}
-                sortOptions={reviewSortOptions}
-                setSortFilter={setReviewSortFilter}
-              />
-            </div>
-            <ListTypeChangeButtons
-              listType={listType}
-              setListType={setListType}
-            />
+            {isLoading || skip ? (
+              <ListToolbarSkeleton />
+            ) : (
+              <>
+                <div className='max-lg:hidden'>
+                  <SortDropdown
+                    sortBy={filter.sort.sortBy}
+                    sortDirection={filter.sort.sortDirection}
+                    sortOptions={reviewSortOptions}
+                    setSortFilter={setReviewSortFilter}
+                  />
+                </div>
+                <ListTypeChangeButtons
+                  listType={listType}
+                  setListType={setListType}
+                />
+              </>
+            )}
           </div>
         )}
       </div>

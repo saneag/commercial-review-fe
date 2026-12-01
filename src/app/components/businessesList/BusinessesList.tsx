@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 
 import { Store } from 'lucide-react';
-
 import { useSearchParams } from 'next/navigation';
 
 import BusinessCard from '@/app/components/businessesList/businessCard/BusinessCard';
+import BusinessCardSkeleton from '@/app/components/businessesList/businessCard/BusinessCardSkeleton';
+import ListToolbarSkeleton from '@/app/components/ListToolbarSkeleton';
 import ListTypeChangeButtons from '@/app/components/ListTypeChangeButtons';
 import ListPagination from '@/app/components/pagination/ListPagination';
 import SortDropdown from '@/app/components/SortDropdown';
@@ -27,6 +28,7 @@ export default function BusinessesList() {
   const searchParams = useSearchParams();
 
   const [listType, setListType] = useState<ListType>(ListType.List);
+  const [isPageReady, setIsPageReady] = useState(false);
 
   const page = useAppSelector((state) => state.pagination);
   const filter = useAppSelector((state) => state.businessFilter);
@@ -42,15 +44,23 @@ export default function BusinessesList() {
       })
     );
 
+    setIsPageReady(true);
+
     return () => {
       dispatch(resetPagination());
-      dispatch(resetBusinessFilters());
     };
   }, [dispatch, pageIndex, pageSize]);
+
+  useEffect(() => {
+    return () => {
+      dispatch(resetBusinessFilters());
+    };
+  }, [dispatch]);
 
   const {
     data: businesses,
     isSuccess,
+    isLoading,
     isError,
   } = useGetBusinessesQuery(
     {
@@ -62,7 +72,7 @@ export default function BusinessesList() {
       sortBy: filter.sort.sortBy,
       sortDirection: filter.sort.sortDirection,
     },
-    { refetchOnMountOrArgChange: true }
+    { refetchOnMountOrArgChange: true, skip: !isPageReady }
   );
 
   useEffect(() => {
@@ -78,19 +88,32 @@ export default function BusinessesList() {
   return (
     <div className='space-y-4'>
       <div className='flex flex-wrap-reverse items-center justify-end gap-3 pr-3 max-sm:justify-center'>
-        <div className='max-lg:hidden'>
-          <SortDropdown
-            sortBy={filter.sort.sortBy}
-            sortDirection={filter.sort.sortDirection}
-            sortOptions={businessSortOptions}
-            setSortFilter={setBusinessSortFilter}
-          />
-        </div>
-        <ListTypeChangeButtons listType={listType} setListType={setListType} />
+        {isLoading || !isPageReady ? (
+          <ListToolbarSkeleton />
+        ) : (
+          <>
+            <div className='max-lg:hidden'>
+              <SortDropdown
+                sortBy={filter.sort.sortBy}
+                sortDirection={filter.sort.sortDirection}
+                sortOptions={businessSortOptions}
+                setSortFilter={setBusinessSortFilter}
+              />
+            </div>
+            <ListTypeChangeButtons
+              listType={listType}
+              setListType={setListType}
+            />
+          </>
+        )}
       </div>
       <div
         className={`gap-4 ${listType === ListType.List ? 'flex w-full flex-col' : 'grid grid-cols-2 max-md:grid-cols-1'}`}
       >
+        {(isLoading || !isPageReady) &&
+          Array.from({ length: page.pageSize }, (_, index) => (
+            <BusinessCardSkeleton key={index} />
+          ))}
         {isSuccess &&
           businesses.items.map((business) => (
             <BusinessCard key={business.id} business={business} />

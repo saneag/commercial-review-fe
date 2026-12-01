@@ -75,6 +75,9 @@ const reviewsFilterSlice = createSlice({
         sortDirection: SortDirectionEnum.Ascending,
       };
     },
+    setReviewFilters(_state, action: PayloadAction<ReviewFilterType>) {
+      return action.payload;
+    },
     resetReviewFilters(state) {
       Object.assign(state, initialState);
     },
@@ -89,6 +92,7 @@ export const {
   removeReviewSortFilter,
   removeReviewRatingFilter,
   resetReviewFilters,
+  setReviewFilters,
 } = reviewsFilterSlice.actions;
 
 export default reviewsFilterSlice.reducer;
