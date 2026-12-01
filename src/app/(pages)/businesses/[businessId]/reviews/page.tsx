@@ -63,6 +63,9 @@ export default function ReviewsPage() {
             <FiltersDisplay filters={reviewsFiltersDisplay} />
           }
           resetFilters={resetReviewFilters}
+          hasActiveFilters={reviewsFiltersDisplay.some((filter) =>
+            filter.filterValues.some((value) => value.label !== 'All')
+          )}
           filterAccordionItems={filterAccordionItems}
           setSearchFilter={setReviewSearchFilter}
           searchPlaceholder='Search reviews'

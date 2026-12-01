@@ -27,6 +27,9 @@ export default function Businesses() {
             <FiltersDisplay filters={businessFiltersDisplay} />
           }
           resetFilters={resetBusinessFilters}
+          hasActiveFilters={businessFiltersDisplay.some((filter) =>
+            filter.filterValues.some((value) => value.label !== 'All')
+          )}
           filterAccordionItems={filterAccordionItems}
           setSearchFilter={setBusinessSearchFilter}
           searchPlaceholder='Search businesses'

@@ -16,6 +16,7 @@ import { FilterAccordionItemType } from '@/app/types/filter/FilterAccordionItemT
 interface FiltersCardProps {
   filterAccordionItems: FilterAccordionItemType[];
   resetFilters: ResetFiltersType;
+  hasActiveFilters: boolean;
   filtersDisplayChildren: ReactNode;
   setSearchFilter: SearchFilterType;
   searchPlaceholder?: string;
@@ -23,6 +24,7 @@ interface FiltersCardProps {
 
 export default function FiltersCard({
   resetFilters,
+  hasActiveFilters,
   filterAccordionItems,
   filtersDisplayChildren,
   setSearchFilter,
@@ -46,14 +48,16 @@ export default function FiltersCard({
         <CardHeader>
           <div className='flex items-center justify-between gap-2'>
             <span>Filters</span>
-            <Button
-              onClick={handleResetButtonClick}
-              variant='link'
-              className='flex h-fit items-center space-x-2 p-0'
-            >
-              <span>Reset</span>
-              <History className='h-5 w-5' />
-            </Button>
+            {hasActiveFilters && (
+              <Button
+                onClick={handleResetButtonClick}
+                variant='link'
+                className='flex h-fit items-center space-x-2 p-0'
+              >
+                <span>Reset</span>
+                <History className='h-5 w-5' />
+              </Button>
+            )}
           </div>
         </CardHeader>
         <CardContent className='space-y-3'>
