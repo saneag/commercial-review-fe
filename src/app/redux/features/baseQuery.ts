@@ -68,6 +68,15 @@ const baseQueryWithReAuth = async (args: any, api: any, extraOptions: any) => {
     }
   }
 
+  // Client errors (401, 403, 404...) won't change on retry; only retry network/5xx failures.
+  if (
+    result.error &&
+    typeof result.error.status === 'number' &&
+    result.error.status < 500
+  ) {
+    retry.fail(result.error);
+  }
+
   return result;
 };
 

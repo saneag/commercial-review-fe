@@ -9,6 +9,11 @@ import { showToastError } from '@/app/utils/showToastMessage';
 export const rtkQueryErrorLogger: Middleware =
   (api: MiddlewareAPI) => (next) => (action: any) => {
     if (isRejectedWithValue(action)) {
+      // The background session check is expected to 401 for anonymous visitors.
+      if (action.meta?.arg?.endpointName === 'getUserIdentity') {
+        return next(action);
+      }
+
       if (typeof action.payload.data === 'string') {
         showToastError(action.payload.data);
       } else if (typeof action.payload.data === 'object') {
