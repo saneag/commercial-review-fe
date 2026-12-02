@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useSearchParams } from 'next/navigation';
 
@@ -10,6 +10,7 @@ import ReviewsList from '@/app/components/reviewsList/ReviewsList';
 import ScrollUp from '@/app/components/ScrollUp';
 import SortDropdown from '@/app/components/SortDropdown';
 import { reviewSortOptions } from '@/app/constants/sortDropdownOptions';
+import useFiltersUrlSync from '@/app/hooks/useFiltersUrlSync';
 import useReviewFilterAccordionItemsList from '@/app/hooks/useReviewFilterAccordionItemsList';
 import useReviewFiltersDisplayList from '@/app/hooks/useReviewFiltersDisplayList';
 import {
@@ -18,19 +19,35 @@ import {
 } from '@/app/redux/features/slices/paginationSlice';
 import {
   resetReviewFilters,
+  setReviewFilters,
   setReviewSearchFilter,
   setReviewSortFilter,
 } from '@/app/redux/features/slices/reviewsFilterSlice';
 import { useAppDispatch, useAppSelector } from '@/app/redux/store';
 import { DisplayFilterType } from '@/app/types/filter/EntityFilterType';
 import { FilterAccordionItemType } from '@/app/types/filter/FilterAccordionItemType';
+import {
+  parseReviewFilters,
+  REVIEW_FILTER_KEYS,
+  serializeReviewFilters,
+} from '@/app/utils/filterUrl';
 
 export default function ReviewsPage() {
   const dispatch = useAppDispatch();
   const searchParams = useSearchParams();
 
+  const [isPageReady, setIsPageReady] = useState(false);
+
   const page = useAppSelector((state) => state.pagination);
   const sortFilter = useAppSelector((state) => state.reviewsFilter);
+
+  useFiltersUrlSync({
+    filters: sortFilter,
+    keys: REVIEW_FILTER_KEYS,
+    serialize: serializeReviewFilters,
+    parse: parseReviewFilters,
+    applyFilters: (filters) => dispatch(setReviewFilters(filters)),
+  });
 
   const pageIndex = searchParams.get('pageIndex') || 1;
   const pageSize = searchParams.get('pageSize') || 6;
@@ -42,6 +59,8 @@ export default function ReviewsPage() {
         pageSize: Number(pageSize),
       })
     );
+
+    setIsPageReady(true);
 
     return () => {
       dispatch(resetPagination());
@@ -82,11 +101,12 @@ export default function ReviewsPage() {
           }
           filterAccordionItems={filterAccordionItems}
           setSearchFilter={setReviewSearchFilter}
+          currentSearch={sortFilter.search}
           searchPlaceholder='Search reviews'
         />
       </div>
       <div className='w-full flex-1'>
-        <ReviewsList showListTypeChangeButtons />
+        <ReviewsList showListTypeChangeButtons skip={!isPageReady} />
       </div>
     </div>
   );

@@ -1,3 +1,7 @@
+import { useEffect } from 'react';
+
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+
 import EndPage from '@/app/components/pagination/EndPage';
 import FirstPage from '@/app/components/pagination/FirstPage';
 import MiddlePages from '@/app/components/pagination/MiddlePages';
@@ -24,6 +28,27 @@ export default function ListPagination({
 }: ListPagination) {
   const dispatch = useAppDispatch();
   const page = useAppSelector((state) => state.pagination);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    const params = new URLSearchParams(searchParams.toString());
+    if (page.pageIndex === 1) {
+      params.delete('pageIndex');
+    } else {
+      params.set('pageIndex', String(page.pageIndex));
+    }
+
+    if (params.toString() === searchParams.toString()) return;
+
+    const query = params.toString();
+    router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    // Only react to page changes; URL changes are synced into the store by the pages.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page.pageIndex]);
 
   const handleNextPage = () => {
     if (totalPages === page.pageIndex || !hasNextPage) return;
