@@ -14,6 +14,15 @@ export const rtkQueryErrorLogger: Middleware =
         return next(action);
       }
 
+      // These calls show their own, more specific messages.
+      if (
+        action.meta?.arg?.endpointName === 'createReport' ||
+        (action.meta?.arg?.endpointName === 'loginUser' &&
+          action.payload.status === 403)
+      ) {
+        return next(action);
+      }
+
       if (typeof action.payload.data === 'string') {
         showToastError(action.payload.data);
       } else if (typeof action.payload.data === 'object') {

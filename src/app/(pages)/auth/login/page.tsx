@@ -12,6 +12,8 @@ import { AuthFormSchemaState } from '@/app/types/auth/AuthSchemaType';
 import { LoginType } from '@/app/types/auth/AuthType';
 import { LoginFieldType } from '@/app/types/auth/FormFieldsType';
 import { loginFormSchema } from '@/app/utils/formValidations/authFormSchema';
+import { getApiErrorMessage } from '@/app/utils/getApiErrorMessage';
+import { showToastError } from '@/app/utils/showToastMessage';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -43,7 +45,17 @@ export default function LoginPage() {
       const identity = await login(data).unwrap();
       dispatch(setSession(identity));
       router.replace('/');
-    } catch (error) {}
+    } catch (error: any) {
+      if (error?.status === 403) {
+        const message = getApiErrorMessage(error);
+
+        showToastError(
+          /suspended/i.test(message)
+            ? message
+            : 'Your account has been suspended. Contact support for details.'
+        );
+      }
+    }
   };
 
   return (

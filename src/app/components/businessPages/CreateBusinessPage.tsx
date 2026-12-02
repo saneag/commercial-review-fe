@@ -9,8 +9,8 @@ import { BusinessFormSchemaState } from '@/app/types/business/BusinessSchemaType
 import { BusinessCreateType } from '@/app/types/business/BusinessType';
 import { BusinessCreateFieldType } from '@/app/types/business/FormFieldsType';
 import { CategoryFilterEnum } from '@/app/types/enums/CategoryFilterEnum';
-import { UserRoleEnum } from '@/app/types/enums/UserRoleEnum';
 import { businessCreateFormSchema } from '@/app/utils/formValidations/businessFormSchema';
+import { isAdminOrAbove } from '@/app/utils/permissions';
 import { showToastSuccess } from '@/app/utils/showToastMessage';
 
 interface CreateBusinessPageProps {
@@ -22,8 +22,7 @@ export default function CreateBusinessPage({
 }: CreateBusinessPageProps) {
   const router = useRouter();
   const role = useAppSelector((state) => state.user.role);
-  const isAdmin =
-    role === UserRoleEnum.ADMIN || role === UserRoleEnum.SUPER_ADMIN;
+  const isAdmin = isAdminOrAbove(role);
   const [createBusiness, { isLoading, isError }] = useCreateBusinessMutation();
 
   const defaultValues: BusinessCreateType = {

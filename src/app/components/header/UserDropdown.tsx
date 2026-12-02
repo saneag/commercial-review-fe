@@ -14,6 +14,7 @@ import { useLogoutUserMutation } from '@/app/redux/features/userApi/userApi';
 import { useAppDispatch, useAppSelector } from '@/app/redux/store';
 import { DropdownContentFields } from '@/app/types/dropdown/DropdownContentFields';
 import { UserRoleEnum } from '@/app/types/enums/UserRoleEnum';
+import { canAccessDashboard } from '@/app/utils/permissions';
 
 export default function UserDropdown() {
   const dispatch = useAppDispatch();
@@ -21,17 +22,6 @@ export default function UserDropdown() {
   const isAuth = useAppSelector((state) => state.user.isAuth);
   const user = useAppSelector((state) => state.user.user);
   const userRole = useAppSelector((state) => state.user.role);
-
-  const [contentFields, setContentFields] = useState<DropdownContentFields[]>([
-    {
-      label: <Link href='/profile'>Profile</Link>,
-      value: 'profile',
-    },
-    {
-      label: <Link href='/settings'>Settings</Link>,
-      value: 'settings',
-    },
-  ]);
 
   const [additionalContent, setAdditionalContent] = useState<
     DropdownContentFields[]
@@ -45,6 +35,21 @@ export default function UserDropdown() {
       .catch(() => {});
     dispatch(resetUserOnLogout());
   }, [dispatch, logout]);
+
+  const contentFields: DropdownContentFields[] = [
+    {
+      label: <Link href='/profile'>Profile</Link>,
+      value: 'profile',
+    },
+    ...(canAccessDashboard(userRole)
+      ? [
+          {
+            label: <Link href='/dashboard'>Dashboard</Link>,
+            value: 'dashboard',
+          },
+        ]
+      : []),
+  ];
 
   useEffect(() => {
     if (isAuth) {

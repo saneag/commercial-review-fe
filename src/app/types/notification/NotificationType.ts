@@ -6,6 +6,8 @@ export enum NotificationTypeEnum {
   ReviewCommented = 'ReviewCommented',
   ReviewLiked = 'ReviewLiked',
   CommentLiked = 'CommentLiked',
+  ReportReceived = 'ReportReceived',
+  ContentRemoved = 'ContentRemoved',
 }
 
 export interface NotificationType {

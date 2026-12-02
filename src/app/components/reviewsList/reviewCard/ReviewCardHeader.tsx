@@ -2,13 +2,18 @@ import { formatDistance } from 'date-fns';
 import { Star, UserRound } from 'lucide-react';
 
 import EntityEditDropdown from '@/app/components/EntityEditDropdown';
+import ContentActionsMenu from '@/app/components/report/ContentActionsMenu';
 import {
   Avatar,
   AvatarFallback,
   AvatarImage,
 } from '@/app/components/ui/avatar';
 import { CardHeader } from '@/app/components/ui/card';
+import { useDeleteUserReviewMutation } from '@/app/redux/features/reviewApi/reviewApi';
+import { useAppSelector } from '@/app/redux/store';
+import { ReportTargetTypeEnum } from '@/app/types/report/ReportType';
 import { ReviewType } from '@/app/types/review/ReviewType';
+import { isAdminOrAbove } from '@/app/utils/permissions';
 
 interface ReviewCardHeaderProps {
   review: ReviewType;
@@ -23,6 +28,11 @@ export default function ReviewCardHeader({
   handleEdit,
   handleDelete,
 }: ReviewCardHeaderProps) {
+  const { isAuth, user, role } = useAppSelector((state) => state.user);
+  const [deleteUserReview] = useDeleteUserReviewMutation();
+
+  const isOthersReview = isAuth && user?.id !== review.authorId;
+
   const getStarColor = (grade: number) => {
     if (grade <= 2) {
       return '#FD909B';
@@ -46,7 +56,7 @@ export default function ReviewCardHeader({
             </AvatarFallback>
           </Avatar>
           <span>{`${review.author.firstName} ${review.author.lastName}`}</span>
-          <span className='max-2.5xs:indent-3 text-sm text-gray-500'>
+          <span className='text-sm text-gray-500 max-2.5xs:indent-3'>
             {formatDistance(review.updatedDate, new Date(), {
               addSuffix: true,
             })}
@@ -64,6 +74,33 @@ export default function ReviewCardHeader({
             <EntityEditDropdown
               handleEdit={handleEdit}
               handleDelete={handleDelete}
+            />
+          )}
+          {!isEditable && isOthersReview && (
+            <ContentActionsMenu
+              reportTargets={[
+                {
+                  label: 'review',
+                  targetType: ReportTargetTypeEnum.Review,
+                  targetId: review.authorId,
+                  businessId: review.businessId,
+                },
+                {
+                  label: 'user',
+                  targetType: ReportTargetTypeEnum.User,
+                  targetId: review.authorId,
+                },
+              ]}
+              deleteLabel='Delete review'
+              onDelete={
+                isAdminOrAbove(role)
+                  ? () =>
+                      deleteUserReview({
+                        businessId: review.businessId,
+                        userId: review.authorId,
+                      })
+                  : undefined
+              }
             />
           )}
         </div>

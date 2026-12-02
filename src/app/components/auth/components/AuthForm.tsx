@@ -23,6 +23,7 @@ interface AuthFormProps {
   buttonLabel: ReactNode;
   formTitle: string;
   children?: ReactNode;
+  header?: ReactNode;
   isArrowBack?: boolean;
   isLoading: boolean;
 }
@@ -35,6 +36,7 @@ export default function AuthForm({
   buttonLabel,
   formTitle,
   children,
+  header,
   isArrowBack,
   isLoading,
 }: AuthFormProps) {
@@ -64,6 +66,7 @@ export default function AuthForm({
         </h1>
         <div></div>
       </div>
+      {header}
       <FormProvider {...form}>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>

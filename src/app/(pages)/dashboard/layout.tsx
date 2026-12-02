@@ -3,7 +3,8 @@
 import { ReactNode } from 'react';
 
 import Sidebar from '@/app/components/adminDashboard/sidebar/Sidebar';
-import AdminRouteGuard from '@/app/providers/AdminRouteGuard';
+import { dashboardRoles } from '@/app/constants/routes';
+import RoleGuard from '@/app/providers/RoleGuard';
 
 function Layout({ children }: { children: ReactNode }) {
   return (
@@ -14,4 +15,4 @@ function Layout({ children }: { children: ReactNode }) {
   );
 }
 
-export default AdminRouteGuard(Layout);
+export default RoleGuard(Layout, dashboardRoles.all);

@@ -1,8 +1,11 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { adminLinksDashboard } from '@/app/constants/routes';
+import { getDashboardLinks } from '@/app/constants/routes';
 import { useGetBusinessRequestsQuery } from '@/app/redux/features/businessApi/businessApi';
+import { useGetOpenReportsCountQuery } from '@/app/redux/features/reportApi/reportApi';
+import { useAppSelector } from '@/app/redux/store';
+import { isAdminOrAbove } from '@/app/utils/permissions';
 
 interface SidebarLinkProps {
   setIsSidebarOpen: (value: boolean) => void;
@@ -14,15 +17,21 @@ export default function SidebarLinks({
   includeLabel = true,
 }: SidebarLinkProps) {
   const pathname = usePathname();
+  const role = useAppSelector((state) => state.user.role);
+  const canModerate = isAdminOrAbove(role);
   const { data: requests } = useGetBusinessRequestsQuery(
     { pageNumber: 1, pageSize: 1 },
-    { pollingInterval: 30000 }
+    { pollingInterval: 30000, skip: !canModerate }
   );
+  const { data: openReports = 0 } = useGetOpenReportsCountQuery(undefined, {
+    pollingInterval: 30000,
+    skip: !canModerate,
+  });
   const pendingCount = requests?.totalCount ?? 0;
 
   return (
     <ul className='space-y-3'>
-      {adminLinksDashboard.map((link) => (
+      {getDashboardLinks(role).map((link) => (
         <li key={link.label}>
           <Link
             href={pathname !== link.path ? link.path : ''}
@@ -37,6 +46,11 @@ export default function SidebarLinks({
             {link.path === '/dashboard/requests' && pendingCount > 0 && (
               <span className='rounded-full bg-amber-500 px-1.5 text-xs font-semibold text-white'>
                 {pendingCount}
+              </span>
+            )}
+            {link.path === '/dashboard/reports' && openReports > 0 && (
+              <span className='rounded-full bg-amber-500 px-1.5 text-xs font-semibold text-white'>
+                {openReports}
               </span>
             )}
           </Link>

@@ -1,22 +1,17 @@
 import Link from 'next/link';
 
-import { adminLinks, privateLinks, publicLinks } from '@/app/constants/routes';
+import { privateLinks, publicLinks } from '@/app/constants/routes';
 import { useAppSelector } from '@/app/redux/store';
-import { UserRoleEnum } from '@/app/types/enums/UserRoleEnum';
 import { LinkType } from '@/app/types/LinkType';
 
 export default function Links() {
   const isAuth = useAppSelector((state) => state.user.isAuth);
-  const role = useAppSelector((state) => state.user.role);
 
   return (
     <div className='flex gap-2'>
       {publicLinks.length !== 0 && <LinkContainer links={publicLinks} />}
       {isAuth && privateLinks.length !== 0 && (
         <LinkContainer links={privateLinks} />
-      )}
-      {(role === UserRoleEnum.ADMIN || role === UserRoleEnum.SUPER_ADMIN) && (
-        <LinkContainer links={adminLinks} />
       )}
     </div>
   );
