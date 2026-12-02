@@ -7,8 +7,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import ImageDropzoneFormField from '@/app/components/formFields/ImageDropzoneFormField';
 import InputFormField from '@/app/components/formFields/InputFormField';
+import TimeoutGuard from '@/app/components/TimeoutGuard';
 import { Button } from '@/app/components/ui/button';
 import { Form } from '@/app/components/ui/form';
+import { useIsTimedOut } from '@/app/hooks/useIsTimedOut';
 import { useUpdateUserMutation } from '@/app/redux/features/userApi/userApi';
 import { useAppSelector } from '@/app/redux/store';
 import { UserFormSchemaState } from '@/app/types/user/UserSchemaType';
@@ -19,6 +21,7 @@ export default function UserProfileForm() {
   const user = useAppSelector((state) => state.user.user);
 
   const [isEdit, setIsEdit] = useState(false);
+  const { isTimedOut } = useIsTimedOut();
 
   const form = useForm<UserFormSchemaState>({
     defaultValues: {
@@ -76,7 +79,7 @@ export default function UserProfileForm() {
             <ImageDropzoneFormField
               label='avatar'
               ariaLabel='Change profile picture'
-              isDisabled={!isEdit}
+              isDisabled={!isEdit || isTimedOut}
             />
             <div className='w-full max-w-[300px] space-y-4'>
               <InputFormField
@@ -104,14 +107,16 @@ export default function UserProfileForm() {
           <div className='space-x-2'>
             {isEdit ? (
               <>
-                <Button
-                  className='bg-[#1db354] hover:bg-[#189a47]'
-                  type='submit'
-                  key='submit'
-                  disabled={isLoading}
-                >
-                  Save
-                </Button>
+                <TimeoutGuard>
+                  <Button
+                    className='bg-[#1db354] hover:bg-[#189a47]'
+                    type='submit'
+                    key='submit'
+                    disabled={isLoading || isTimedOut}
+                  >
+                    Save
+                  </Button>
+                </TimeoutGuard>
                 <Button
                   type='button'
                   variant='destructive'
@@ -125,14 +130,17 @@ export default function UserProfileForm() {
                 </Button>
               </>
             ) : (
-              <Button
-                className='bg-blue-500 hover:bg-blue-600'
-                type='button'
-                key='edit'
-                onClick={() => setIsEdit(true)}
-              >
-                Edit
-              </Button>
+              <TimeoutGuard>
+                <Button
+                  className='bg-blue-500 hover:bg-blue-600'
+                  type='button'
+                  key='edit'
+                  disabled={isTimedOut}
+                  onClick={() => setIsEdit(true)}
+                >
+                  Edit
+                </Button>
+              </TimeoutGuard>
             )}
           </div>
         </form>

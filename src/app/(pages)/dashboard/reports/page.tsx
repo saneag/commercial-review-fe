@@ -6,7 +6,9 @@ import { format } from 'date-fns';
 import { Flag } from 'lucide-react';
 import Link from 'next/link';
 
+import TimeoutUserDialog from '@/app/components/adminDashboard/TimeoutUserDialog';
 import SimplePagination from '@/app/components/pagination/SimplePagination';
+import TimeoutGuard from '@/app/components/TimeoutGuard';
 import { Badge } from '@/app/components/ui/badge';
 import { Button } from '@/app/components/ui/button';
 import {
@@ -27,6 +29,7 @@ import {
 import { Skeleton } from '@/app/components/ui/skeleton';
 import { Textarea } from '@/app/components/ui/textarea';
 import { dashboardRoles } from '@/app/constants/routes';
+import { useIsTimedOut } from '@/app/hooks/useIsTimedOut';
 import RoleGuard from '@/app/providers/RoleGuard';
 import { useUnbanUserMutation } from '@/app/redux/features/adminUserApi/adminUserApi';
 import {
@@ -72,6 +75,8 @@ function ReportsPage() {
   const [targetType, setTargetType] = useState<string>(ALL);
   const [banning, setBanning] = useState<ReportType | null>(null);
   const [banReason, setBanReason] = useState('');
+  const [timingOut, setTimingOut] = useState<ReportType | null>(null);
+  const { isTimedOut } = useIsTimedOut();
 
   const { data, isLoading } = useGetReportsQuery({
     pageNumber,
@@ -112,6 +117,24 @@ function ReportsPage() {
       showToastSuccess('User banned');
       setBanning(null);
       setBanReason('');
+    } catch (error) {}
+  };
+
+  const handleTimeout = async (
+    durationHours: number | null,
+    reason: string
+  ) => {
+    if (!timingOut) return;
+
+    try {
+      await resolve({
+        id: timingOut.id,
+        action: ReportResolveActionEnum.TimeoutUser,
+        banReason: reason,
+        durationHours,
+      }).unwrap();
+      showToastSuccess('User timed out');
+      setTimingOut(null);
     } catch (error) {}
   };
 
@@ -260,47 +283,68 @@ function ReportsPage() {
                       <div className='flex flex-wrap justify-end gap-2'>
                         {isOpen && (
                           <>
-                            <Button
-                              size='sm'
-                              variant='outline'
-                              disabled={isDismissing}
-                              onClick={() => handleDismiss(report)}
-                            >
-                              Dismiss
-                            </Button>
+                            <TimeoutGuard>
+                              <Button
+                                size='sm'
+                                variant='outline'
+                                disabled={isDismissing || isTimedOut}
+                                onClick={() => handleDismiss(report)}
+                              >
+                                Dismiss
+                              </Button>
+                            </TimeoutGuard>
                             {report.targetType !==
                               ReportTargetTypeEnum.User && (
-                              <Button
-                                size='sm'
-                                variant='destructive'
-                                disabled={isResolving}
-                                onClick={() => handleDeleteContent(report)}
-                              >
-                                Delete content
-                              </Button>
+                              <TimeoutGuard>
+                                <Button
+                                  size='sm'
+                                  variant='destructive'
+                                  disabled={isResolving || isTimedOut}
+                                  onClick={() => handleDeleteContent(report)}
+                                >
+                                  Delete content
+                                </Button>
+                              </TimeoutGuard>
                             )}
                             {bannableUserId && (
-                              <Button
-                                size='sm'
-                                variant='destructive'
-                                onClick={() => setBanning(report)}
-                              >
-                                Ban user
-                              </Button>
+                              <>
+                                <TimeoutGuard>
+                                  <Button
+                                    size='sm'
+                                    variant='destructive'
+                                    disabled={isTimedOut}
+                                    onClick={() => setTimingOut(report)}
+                                  >
+                                    Timeout user
+                                  </Button>
+                                </TimeoutGuard>
+                                <TimeoutGuard>
+                                  <Button
+                                    size='sm'
+                                    variant='destructive'
+                                    disabled={isTimedOut}
+                                    onClick={() => setBanning(report)}
+                                  >
+                                    Ban user
+                                  </Button>
+                                </TimeoutGuard>
+                              </>
                             )}
                           </>
                         )}
                         {report.resolution ===
                           ReportResolutionEnum.UserBanned &&
                           bannableUserId && (
-                            <Button
-                              size='sm'
-                              variant='outline'
-                              disabled={isUnbanning}
-                              onClick={() => handleUnban(bannableUserId)}
-                            >
-                              Unban user
-                            </Button>
+                            <TimeoutGuard>
+                              <Button
+                                size='sm'
+                                variant='outline'
+                                disabled={isUnbanning || isTimedOut}
+                                onClick={() => handleUnban(bannableUserId)}
+                              >
+                                Unban user
+                              </Button>
+                            </TimeoutGuard>
                           )}
                       </div>
                     </td>
@@ -314,6 +358,15 @@ function ReportsPage() {
 
       {data && <SimplePagination data={data} onPageChange={setPageNumber} />}
 
+      {timingOut && (
+        <TimeoutUserDialog
+          open
+          description={`${timingOut.targetPreview?.ownerName ?? 'The user'} will be able to browse but not post or edit, and the report will be resolved.`}
+          isPending={isResolving}
+          onClose={() => setTimingOut(null)}
+          onConfirm={handleTimeout}
+        />
+      )}
       <Dialog
         open={banning !== null}
         onOpenChange={(open) => {

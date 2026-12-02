@@ -5,8 +5,10 @@ import { useState } from 'react';
 import { format } from 'date-fns';
 import { Users } from 'lucide-react';
 
+import TimeoutUserDialog from '@/app/components/adminDashboard/TimeoutUserDialog';
 import SimplePagination from '@/app/components/pagination/SimplePagination';
 import SearchInput from '@/app/components/SearchInput';
+import TimeoutGuard from '@/app/components/TimeoutGuard';
 import { Badge } from '@/app/components/ui/badge';
 import { Button } from '@/app/components/ui/button';
 import {
@@ -27,12 +29,15 @@ import {
 import { Skeleton } from '@/app/components/ui/skeleton';
 import { Textarea } from '@/app/components/ui/textarea';
 import { dashboardRoles } from '@/app/constants/routes';
+import { useIsTimedOut } from '@/app/hooks/useIsTimedOut';
 import RoleGuard from '@/app/providers/RoleGuard';
 import {
   useBanUserMutation,
   useChangeUserRoleMutation,
   useDeleteAdminUserMutation,
   useGetAdminUsersQuery,
+  useLiftTimeoutMutation,
+  useTimeoutUserMutation,
   useUnbanUserMutation,
 } from '@/app/redux/features/adminUserApi/adminUserApi';
 import { useAppSelector } from '@/app/redux/store';
@@ -61,6 +66,8 @@ function UsersPage() {
   const [bannedFilter, setBannedFilter] = useState(ALL);
   const [action, setAction] = useState<UserAction | null>(null);
   const [banReason, setBanReason] = useState('');
+  const [timingOut, setTimingOut] = useState<AdminUserType | null>(null);
+  const { isTimedOut } = useIsTimedOut();
 
   const { data, isLoading } = useGetAdminUsersQuery({
     pageNumber,
@@ -72,6 +79,8 @@ function UsersPage() {
   const [changeRole] = useChangeUserRoleMutation();
   const [ban, { isLoading: isBanning }] = useBanUserMutation();
   const [unban] = useUnbanUserMutation();
+  const [timeoutUser, { isLoading: isTimingOut }] = useTimeoutUserMutation();
+  const [liftTimeout] = useLiftTimeoutMutation();
   const [deleteUser, { isLoading: isDeleting }] = useDeleteAdminUserMutation();
 
   const closeAction = () => {
@@ -90,6 +99,26 @@ function UsersPage() {
     try {
       await unban(user.id).unwrap();
       showToastSuccess('User unbanned');
+    } catch (error) {}
+  };
+
+  const handleLiftTimeout = async (user: AdminUserType) => {
+    try {
+      await liftTimeout(user.id).unwrap();
+      showToastSuccess('Timeout lifted');
+    } catch (error) {}
+  };
+
+  const handleTimeout = async (
+    durationHours: number | null,
+    reason: string
+  ) => {
+    if (!timingOut) return;
+
+    try {
+      await timeoutUser({ id: timingOut.id, durationHours, reason }).unwrap();
+      showToastSuccess('User timed out');
+      setTimingOut(null);
     } catch (error) {}
   };
 
@@ -205,7 +234,7 @@ function UsersPage() {
                     <td className='p-3'>
                       <Select
                         value={String(user.role)}
-                        disabled={isSelf}
+                        disabled={isSelf || isTimedOut}
                         onValueChange={(value) => handleRoleChange(user, value)}
                       >
                         <SelectTrigger
@@ -226,7 +255,7 @@ function UsersPage() {
                     <td className='whitespace-nowrap p-3'>
                       {format(new Date(user.createdDate), 'dd.MM.yyyy')}
                     </td>
-                    <td className='p-3'>
+                    <td className='space-y-1 p-3'>
                       {user.isBanned ? (
                         <Badge
                           variant='destructive'
@@ -239,35 +268,71 @@ function UsersPage() {
                           Active
                         </Badge>
                       )}
+                      {user.timeout && (
+                        <Badge
+                          className='block w-fit bg-amber-500 hover:bg-amber-500'
+                          title={user.timeout.reason}
+                        >
+                          {user.timeout.until
+                            ? `Timeout until ${format(new Date(user.timeout.until), 'dd.MM.yyyy HH:mm')}`
+                            : 'Timeout (no expiry)'}
+                        </Badge>
+                      )}
                     </td>
                     <td className='p-3'>
                       <div className='flex justify-end gap-2'>
-                        {user.isBanned ? (
+                        <TimeoutGuard>
+                          {user.timeout ? (
+                            <Button
+                              size='sm'
+                              variant='outline'
+                              disabled={isTimedOut}
+                              onClick={() => handleLiftTimeout(user)}
+                            >
+                              Lift timeout
+                            </Button>
+                          ) : (
+                            <Button
+                              size='sm'
+                              variant='outline'
+                              disabled={isSelf || isTimedOut}
+                              onClick={() => setTimingOut(user)}
+                            >
+                              Timeout
+                            </Button>
+                          )}
+                        </TimeoutGuard>
+                        <TimeoutGuard>
+                          {user.isBanned ? (
+                            <Button
+                              size='sm'
+                              variant='outline'
+                              disabled={isTimedOut}
+                              onClick={() => handleUnban(user)}
+                            >
+                              Unban
+                            </Button>
+                          ) : (
+                            <Button
+                              size='sm'
+                              variant='outline'
+                              disabled={isSelf || isTimedOut}
+                              onClick={() => setAction({ type: 'ban', user })}
+                            >
+                              Ban
+                            </Button>
+                          )}
+                        </TimeoutGuard>
+                        <TimeoutGuard>
                           <Button
                             size='sm'
-                            variant='outline'
-                            onClick={() => handleUnban(user)}
+                            variant='destructive'
+                            disabled={isSelf || isTimedOut}
+                            onClick={() => setAction({ type: 'delete', user })}
                           >
-                            Unban
+                            Delete
                           </Button>
-                        ) : (
-                          <Button
-                            size='sm'
-                            variant='outline'
-                            disabled={isSelf}
-                            onClick={() => setAction({ type: 'ban', user })}
-                          >
-                            Ban
-                          </Button>
-                        )}
-                        <Button
-                          size='sm'
-                          variant='destructive'
-                          disabled={isSelf}
-                          onClick={() => setAction({ type: 'delete', user })}
-                        >
-                          Delete
-                        </Button>
+                        </TimeoutGuard>
                       </div>
                     </td>
                   </tr>
@@ -280,6 +345,15 @@ function UsersPage() {
 
       {data && <SimplePagination data={data} onPageChange={setPageNumber} />}
 
+      {timingOut && (
+        <TimeoutUserDialog
+          open
+          description={`${timingOut.email} will be able to browse but not post or edit.`}
+          isPending={isTimingOut}
+          onClose={() => setTimingOut(null)}
+          onConfirm={handleTimeout}
+        />
+      )}
       <Dialog
         open={action !== null}
         onOpenChange={(open) => {

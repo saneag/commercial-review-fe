@@ -5,8 +5,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import InputFormField from '@/app/components/formFields/InputFormField';
 import TextareaFormField from '@/app/components/formFields/TextareaFormField';
+import TimeoutGuard from '@/app/components/TimeoutGuard';
 import { Button } from '@/app/components/ui/button';
 import { Form } from '@/app/components/ui/form';
+import { useIsTimedOut } from '@/app/hooks/useIsTimedOut';
 import {
   CommentFormSchemaState,
   CommentFormSchemaType,
@@ -35,6 +37,7 @@ export default function ReviewCommentForm({
   isAddingComment,
   setIsAddingComment,
 }: ReviewCommentFormProps) {
+  const { isTimedOut } = useIsTimedOut();
   const form = useForm({
     defaultValues,
     mode: 'onChange',
@@ -57,7 +60,7 @@ export default function ReviewCommentForm({
                 label='text'
                 displayLabel='Comment'
                 isRequired
-                isDisabled={isLoading}
+                isDisabled={isLoading || isTimedOut}
                 textAreaClassName='nm-flat-white-sm min-h-[20px]'
               />
               <div className='flex items-center justify-end gap-2'>
@@ -77,13 +80,17 @@ export default function ReviewCommentForm({
                     Cancel
                   </Button>
                 )}
-                <Button
-                  type='submit'
-                  disabled={isLoading || form.watch('text') === ''}
-                  className={`rounded-2xl ${buttonClassName}`}
-                >
-                  {buttonLabel}
-                </Button>
+                <TimeoutGuard>
+                  <Button
+                    type='submit'
+                    disabled={
+                      isLoading || isTimedOut || form.watch('text') === ''
+                    }
+                    className={`rounded-2xl ${buttonClassName}`}
+                  >
+                    {buttonLabel}
+                  </Button>
+                </TimeoutGuard>
               </div>
             </div>
           </form>

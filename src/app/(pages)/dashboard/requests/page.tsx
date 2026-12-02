@@ -6,6 +6,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { Check, ClipboardCheck, ImageOff, MapPin, X } from 'lucide-react';
 import Image from 'next/image';
 
+import TimeoutGuard from '@/app/components/TimeoutGuard';
 import { Badge } from '@/app/components/ui/badge';
 import { Button } from '@/app/components/ui/button';
 import {
@@ -25,6 +26,7 @@ import {
 import { Skeleton } from '@/app/components/ui/skeleton';
 import { Textarea } from '@/app/components/ui/textarea';
 import { dashboardRoles } from '@/app/constants/routes';
+import { useIsTimedOut } from '@/app/hooks/useIsTimedOut';
 import RoleGuard from '@/app/providers/RoleGuard';
 import {
   useApproveBusinessRequestMutation,
@@ -39,6 +41,7 @@ const PAGE_SIZE = 10;
 
 function BusinessRequestsPage() {
   const [pageNumber, setPageNumber] = useState(1);
+  const { isTimedOut } = useIsTimedOut();
   const [rejecting, setRejecting] = useState<BusinessRequestType | null>(null);
   const [reason, setReason] = useState('');
 
@@ -161,22 +164,27 @@ function BusinessRequestsPage() {
               )}
             </CardContent>
             <CardFooter className='justify-end gap-2'>
-              <Button
-                variant='outline'
-                className='gap-1 text-red-600 hover:text-red-700'
-                onClick={() => setRejecting(request)}
-              >
-                <X size={16} />
-                Reject
-              </Button>
-              <Button
-                className='gap-1 bg-[#1db354] hover:bg-[#189a47]'
-                disabled={isApproving}
-                onClick={() => handleApprove(request)}
-              >
-                <Check size={16} />
-                Approve
-              </Button>
+              <TimeoutGuard>
+                <Button
+                  variant='outline'
+                  className='gap-1 text-red-600 hover:text-red-700'
+                  disabled={isTimedOut}
+                  onClick={() => setRejecting(request)}
+                >
+                  <X size={16} />
+                  Reject
+                </Button>
+              </TimeoutGuard>
+              <TimeoutGuard>
+                <Button
+                  className='gap-1 bg-[#1db354] hover:bg-[#189a47]'
+                  disabled={isApproving || isTimedOut}
+                  onClick={() => handleApprove(request)}
+                >
+                  <Check size={16} />
+                  Approve
+                </Button>
+              </TimeoutGuard>
             </CardFooter>
           </Card>
         );

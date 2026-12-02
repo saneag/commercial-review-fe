@@ -10,6 +10,7 @@ import BusinessGradeSelect from '@/app/components/reviewsList/personalReviewCard
 import PersonalReviewCardActionButtons from '@/app/components/reviewsList/personalReviewCard/PersonalReviewCardActionButtons';
 import { CardContent } from '@/app/components/ui/card';
 import { Form } from '@/app/components/ui/form';
+import { useIsTimedOut } from '@/app/hooks/useIsTimedOut';
 import {
   useCreateReviewMutation,
   useUpdateReviewMutation,
@@ -33,6 +34,7 @@ export default function PersonalReviewCardContent({
 }: PersonalReviewCardContentProps) {
   const { businessId } = useParams();
   const user = useAppSelector((state) => state.user.user);
+  const { isTimedOut } = useIsTimedOut();
 
   const [
     createReview,
@@ -43,6 +45,8 @@ export default function PersonalReviewCardContent({
     updateReview,
     { isLoading: isUpdateLoading, isSuccess: isUpdateSuccess },
   ] = useUpdateReviewMutation();
+
+  const isFormDisabled = isCreateLoading || isUpdateLoading || isTimedOut;
 
   const form = useForm<ReviewCreateType>({
     defaultValues: {
@@ -103,19 +107,17 @@ export default function PersonalReviewCardContent({
             className='flex flex-col gap-2'
           >
             <div className='flex justify-end'>
-              <BusinessGradeSelect
-                isDisabled={isCreateLoading || isUpdateLoading}
-              />
+              <BusinessGradeSelect isDisabled={isFormDisabled} />
             </div>
             <TextareaFormField
               label='reviewText'
               displayLabel='Write a review'
-              isDisabled={isCreateLoading || isUpdateLoading}
+              isDisabled={isFormDisabled}
               isRequired
               textAreaClassName='nm-flat-white-sm'
             />
             <PersonalReviewCardActionButtons
-              isDisabled={isCreateLoading || isUpdateLoading}
+              isDisabled={isFormDisabled}
               isEdit={isEdit}
               handleEdit={handleEdit}
             />

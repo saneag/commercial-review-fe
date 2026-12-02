@@ -1,14 +1,16 @@
 import { useState } from 'react';
 
 import { Clock, Plus, Store } from 'lucide-react';
-import Link from 'next/link';
 
 import CancelRequestDialog from '@/app/components/adminDashboard/businesses/CancelRequestDialog';
 import BusinessCard from '@/app/components/businessesList/businessCard/BusinessCard';
 import BusinessCardSkeleton from '@/app/components/businessesList/businessCard/BusinessCardSkeleton';
 import ListPagination from '@/app/components/pagination/ListPagination';
+import TimeoutGuard from '@/app/components/TimeoutGuard';
+import TimeoutLinkButton from '@/app/components/TimeoutLinkButton';
 import { Badge } from '@/app/components/ui/badge';
 import { Button } from '@/app/components/ui/button';
+import { useIsTimedOut } from '@/app/hooks/useIsTimedOut';
 import { useUrlPagination } from '@/app/hooks/useUrlPagination';
 import { useGetMyBusinessesQuery } from '@/app/redux/features/businessApi/businessApi';
 import {
@@ -19,6 +21,7 @@ import {
 const PAGE_SIZE = 6;
 
 export default function MyBusinessesView() {
+  const { isTimedOut } = useIsTimedOut();
   const { page, isPageReady } = useUrlPagination(PAGE_SIZE);
   const [businessToCancel, setBusinessToCancel] = useState<BusinessType | null>(
     null
@@ -42,12 +45,13 @@ export default function MyBusinessesView() {
             </span>
           )}
         </h1>
-        <Link href='/dashboard/businesses/create'>
-          <Button className='space-x-1 bg-[#1db354] hover:bg-[#189a47]'>
-            <span>Add a business</span>
-            <Plus size={20} />
-          </Button>
-        </Link>
+        <TimeoutLinkButton
+          href='/dashboard/businesses/create'
+          className='space-x-1 bg-[#1db354] hover:bg-[#189a47]'
+        >
+          <span>Add a business</span>
+          <Plus size={20} />
+        </TimeoutLinkButton>
       </div>
 
       {showSkeleton &&
@@ -69,19 +73,23 @@ export default function MyBusinessesView() {
             <BusinessCard business={business} />
             <div className='flex justify-end gap-2'>
               {isPending && (
-                <Button
-                  variant='outline'
-                  onClick={() => setBusinessToCancel(business)}
-                  className='text-red-600 hover:text-red-700'
-                >
-                  Cancel request
-                </Button>
+                <TimeoutGuard>
+                  <Button
+                    variant='outline'
+                    disabled={isTimedOut}
+                    onClick={() => setBusinessToCancel(business)}
+                    className='text-red-600 hover:text-red-700'
+                  >
+                    Cancel request
+                  </Button>
+                </TimeoutGuard>
               )}
-              <Link href={`/dashboard/businesses/${business.id}/edit`}>
-                <Button className='nm-flat-blue-500-sm hover:nm-flat-blue-600-sm'>
-                  Edit business
-                </Button>
-              </Link>
+              <TimeoutLinkButton
+                href={`/dashboard/businesses/${business.id}/edit`}
+                className='nm-flat-blue-500-sm hover:nm-flat-blue-600-sm'
+              >
+                Edit business
+              </TimeoutLinkButton>
             </div>
           </div>
         );

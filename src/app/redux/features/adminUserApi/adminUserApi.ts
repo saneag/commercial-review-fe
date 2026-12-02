@@ -42,6 +42,26 @@ export const adminUserApi = adminUserApiWithTag.injectEndpoints({
       invalidatesTags: (result, error) => (error ? [] : ['AdminUsers']),
       extraOptions: { maxRetries: 0 },
     }),
+    timeoutUser: builder.mutation<
+      void,
+      { id: number; durationHours: number | null; reason: string }
+    >({
+      query: ({ id, ...body }) => ({
+        url: `/admin/users/${id}/timeout`,
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: (result, error) => (error ? [] : ['AdminUsers']),
+      extraOptions: { maxRetries: 0 },
+    }),
+    liftTimeout: builder.mutation<void, number>({
+      query: (id) => ({
+        url: `/admin/users/${id}/timeout/lift`,
+        method: 'POST',
+      }),
+      invalidatesTags: (result, error) => (error ? [] : ['AdminUsers']),
+      extraOptions: { maxRetries: 0 },
+    }),
     deleteAdminUser: builder.mutation<void, number>({
       query: (id) => ({ url: `/admin/users/${id}`, method: 'DELETE' }),
       invalidatesTags: (result, error) => (error ? [] : ['AdminUsers']),
@@ -55,5 +75,7 @@ export const {
   useChangeUserRoleMutation,
   useBanUserMutation,
   useUnbanUserMutation,
+  useTimeoutUserMutation,
+  useLiftTimeoutMutation,
   useDeleteAdminUserMutation,
 } = adminUserApi;

@@ -2,6 +2,7 @@ import { useFormContext } from 'react-hook-form';
 
 import ThumbsDownButton from '@/app/components/reviewsList/personalReviewCard/ThumbsDownButton';
 import ThumbsUpButton from '@/app/components/reviewsList/personalReviewCard/ThumbsUpButton';
+import TimeoutGuard from '@/app/components/TimeoutGuard';
 import { Button } from '@/app/components/ui/button';
 import {
   FormControl,
@@ -9,6 +10,7 @@ import {
   FormItem,
   FormMessage,
 } from '@/app/components/ui/form';
+import { useIsTimedOut } from '@/app/hooks/useIsTimedOut';
 import { RecommendationType } from '@/app/types/RecommendationType';
 
 interface PersonalReviewCardActionButtonsProps {
@@ -23,6 +25,7 @@ export default function PersonalReviewCardActionButtons({
   handleEdit,
 }: PersonalReviewCardActionButtonsProps) {
   const form = useFormContext();
+  const { isTimedOut } = useIsTimedOut();
 
   return (
     <FormField
@@ -62,13 +65,15 @@ export default function PersonalReviewCardActionButtons({
                       Cancel
                     </Button>
                   )}
-                  <Button
-                    className='bg-gradient-to-tr from-purple-500/70 to-blue-500/70 text-white shadow-md brightness-125 hover:from-purple-500/50 hover:to-blue-500/50'
-                    type='submit'
-                    disabled={isDisabled}
-                  >
-                    Post review
-                  </Button>
+                  <TimeoutGuard>
+                    <Button
+                      className='bg-gradient-to-tr from-purple-500/70 to-blue-500/70 text-white shadow-md brightness-125 hover:from-purple-500/50 hover:to-blue-500/50'
+                      type='submit'
+                      disabled={isDisabled || isTimedOut}
+                    >
+                      Post review
+                    </Button>
+                  </TimeoutGuard>
                 </div>
               </div>
             </div>

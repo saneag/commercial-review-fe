@@ -7,6 +7,8 @@ import BusinessCard from '@/app/components/businessesList/businessCard/BusinessC
 import BusinessCardSkeleton from '@/app/components/businessesList/businessCard/BusinessCardSkeleton';
 import ListPagination from '@/app/components/pagination/ListPagination';
 import SearchInput from '@/app/components/SearchInput';
+import TimeoutGuard from '@/app/components/TimeoutGuard';
+import TimeoutLinkButton from '@/app/components/TimeoutLinkButton';
 import { Badge } from '@/app/components/ui/badge';
 import { Button } from '@/app/components/ui/button';
 import {
@@ -17,6 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/app/components/ui/dialog';
+import { useIsTimedOut } from '@/app/hooks/useIsTimedOut';
 import { useUrlPagination } from '@/app/hooks/useUrlPagination';
 import {
   useDeleteBusinessMutation,
@@ -39,6 +42,7 @@ const PAGE_SIZE = 6;
 export default function AllBusinessesView() {
   const dispatch = useAppDispatch();
   const role = useAppSelector((state) => state.user.role);
+  const { isTimedOut } = useIsTimedOut();
   const { page, isPageReady } = useUrlPagination(PAGE_SIZE);
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
@@ -83,12 +87,13 @@ export default function AllBusinessesView() {
       <div className='flex flex-wrap items-center justify-between gap-3'>
         <h1 className='text-3xl'>Businesses</h1>
         {canCreateBusiness(role) && (
-          <Link href='/dashboard/businesses/create'>
-            <Button className='space-x-1 bg-[#1db354] hover:bg-[#189a47]'>
-              <span>Add a business</span>
-              <Plus size={20} />
-            </Button>
-          </Link>
+          <TimeoutLinkButton
+            href='/dashboard/businesses/create'
+            className='space-x-1 bg-[#1db354] hover:bg-[#189a47]'
+          >
+            <span>Add a business</span>
+            <Plus size={20} />
+          </TimeoutLinkButton>
         )}
       </div>
 
@@ -125,18 +130,22 @@ export default function AllBusinessesView() {
           </div>
           <BusinessCard business={business} />
           <div className='flex justify-end gap-2'>
-            <Button
-              variant='outline'
-              className='text-red-600 hover:text-red-700'
-              onClick={() => setBusinessToDelete(business)}
-            >
-              Delete
-            </Button>
-            <Link href={`/dashboard/businesses/${business.id}/edit`}>
-              <Button className='nm-flat-blue-500-sm hover:nm-flat-blue-600-sm'>
-                Edit business
+            <TimeoutGuard>
+              <Button
+                variant='outline'
+                className='text-red-600 hover:text-red-700'
+                disabled={isTimedOut}
+                onClick={() => setBusinessToDelete(business)}
+              >
+                Delete
               </Button>
-            </Link>
+            </TimeoutGuard>
+            <TimeoutLinkButton
+              href={`/dashboard/businesses/${business.id}/edit`}
+              className='nm-flat-blue-500-sm hover:nm-flat-blue-600-sm'
+            >
+              Edit business
+            </TimeoutLinkButton>
           </div>
         </div>
       ))}

@@ -23,6 +23,7 @@ export default function TextareaFormField({
   placeholder,
   type,
   textAreaClassName,
+  isDisabled,
 }: TextareaFormFieldProps) {
   const form = useFormContext();
 
@@ -41,7 +42,7 @@ export default function TextareaFormField({
               <FormLabel htmlFor={label} className='text-lg text-gray-500'>
                 {displayLabel} {isRequired && <RequiredFieldStar />}
               </FormLabel>
-              {form.watch(label) !== '' && (
+              {form.watch(label) !== '' && !isDisabled && (
                 <Button
                   variant='ghost'
                   type='button'
@@ -58,6 +59,7 @@ export default function TextareaFormField({
               <Textarea
                 id={label}
                 {...field}
+                disabled={isDisabled}
                 placeholder={placeholder}
                 className={`w-full focus-visible:ring-1 focus-visible:ring-blue-500 ${textAreaClassName ?? ''}`}
               />

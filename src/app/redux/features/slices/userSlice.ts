@@ -1,7 +1,11 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 import { UserRoleEnum } from '@/app/types/enums/UserRoleEnum';
-import { UserIdentityType, UserType } from '@/app/types/user/UserType';
+import {
+  UserIdentityType,
+  UserTimeoutType,
+  UserType,
+} from '@/app/types/user/UserType';
 
 export type AuthStatus = 'loading' | 'authenticated' | 'anonymous';
 
@@ -9,6 +13,7 @@ interface UserState {
   user: UserType | null;
   isAuth: boolean;
   role: UserRoleEnum;
+  timeout: UserTimeoutType | null;
   authStatus: AuthStatus;
 }
 
@@ -16,6 +21,7 @@ const initialState: UserState = {
   user: null,
   isAuth: false,
   role: UserRoleEnum.GUEST,
+  timeout: null,
   authStatus: 'loading',
 };
 
@@ -25,10 +31,11 @@ export const userSlice = createSlice({
   initialState,
   reducers: {
     setSession: (state, action: PayloadAction<UserIdentityType>) => {
-      const { role, ...user } = action.payload;
+      const { role, timeout, ...user } = action.payload;
 
       state.user = user;
       state.role = role;
+      state.timeout = timeout ?? null;
       state.isAuth = true;
       state.authStatus = 'authenticated';
     },
@@ -47,6 +54,7 @@ export const userSlice = createSlice({
     resetUserOnLogout: (state) => {
       state.user = null;
       state.role = UserRoleEnum.GUEST;
+      state.timeout = null;
       state.isAuth = false;
       state.authStatus = 'anonymous';
     },

@@ -23,11 +23,13 @@ export enum ReportResolutionEnum {
   ContentDeleted = 1,
   UserBanned = 2,
   Dismissed = 3,
+  UserTimedOut = 4,
 }
 
 export enum ReportResolveActionEnum {
   DeleteContent = 0,
   BanUser = 1,
+  TimeoutUser = 2,
 }
 
 export const reportTargetTypeToText: Record<ReportTargetTypeEnum, string> = {
@@ -49,6 +51,7 @@ export const reportResolutionToText: Record<ReportResolutionEnum, string> = {
   [ReportResolutionEnum.ContentDeleted]: 'Content deleted',
   [ReportResolutionEnum.UserBanned]: 'User banned',
   [ReportResolutionEnum.Dismissed]: 'Dismissed',
+  [ReportResolutionEnum.UserTimedOut]: 'User timed out',
 };
 
 export interface ReportType {

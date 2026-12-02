@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 
 import Header from '@/app/components/header/Header';
+import TimeoutBanner from '@/app/components/TimeoutBanner';
 import UserNavigation from '@/app/components/UserNavigation';
 
 export default function Layout({ children }: { children: ReactNode }) {
@@ -8,6 +9,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     <div className='flex min-h-screen'>
       <div className='flex-1 bg-gray-100'>
         <Header />
+        <TimeoutBanner />
         <div className='container my-10'>{children}</div>
         <div className='hidden'>
           <UserNavigation />

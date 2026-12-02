@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { useParams } from 'next/navigation';
 
 import ReviewCommentForm from '@/app/components/reviewsComments/ReviewCommentForm';
+import TimeoutGuard from '@/app/components/TimeoutGuard';
 import { Button } from '@/app/components/ui/button';
+import { useIsTimedOut } from '@/app/hooks/useIsTimedOut';
 import { useCreateCommentMutation } from '@/app/redux/features/commentApi/commentApi';
 import { useAppSelector } from '@/app/redux/store';
 import { CommentCreateType } from '@/app/types/comment/CommentType';
@@ -24,6 +26,7 @@ export default function CreateComment({
   const [createComment, { isLoading }] = useCreateCommentMutation();
 
   const isAuth = useAppSelector((state) => state.user.isAuth);
+  const { isTimedOut } = useIsTimedOut();
 
   const defaultValues: CommentCreateType = {
     businessId: Number(businessId),
@@ -54,12 +57,15 @@ export default function CreateComment({
           setIsAddingComment={setIsAddingComment}
         />
       ) : (
-        <Button
-          className='flex self-end text-black nm-flat-white hover:nm-flat-white-sm'
-          onClick={() => setIsAddingComment(true)}
-        >
-          Add Comment
-        </Button>
+        <TimeoutGuard className='inline-flex self-end'>
+          <Button
+            className='flex self-end text-black nm-flat-white hover:nm-flat-white-sm'
+            disabled={isTimedOut}
+            onClick={() => setIsAddingComment(true)}
+          >
+            Add Comment
+          </Button>
+        </TimeoutGuard>
       )}
     </>
   );

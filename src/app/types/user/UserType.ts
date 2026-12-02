@@ -11,8 +11,14 @@ export interface UserType extends BaseUserType {
   avatarPath: string;
 }
 
+export interface UserTimeoutType {
+  until: string | null;
+  reason: string;
+}
+
 export interface UserIdentityType extends UserType {
   role: UserRoleEnum;
+  timeout: UserTimeoutType | null;
 }
 
 export interface UserUpdateType extends BaseUserType {

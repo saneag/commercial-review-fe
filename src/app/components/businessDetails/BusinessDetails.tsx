@@ -7,7 +7,9 @@ import Description from '@/app/components/businessDetails/ShortDetails';
 import ImageCarousel from '@/app/components/ImageCarousel';
 import ReportButton from '@/app/components/report/ReportButton';
 import ReviewsList from '@/app/components/reviewsList/ReviewsList';
+import TimeoutGuard from '@/app/components/TimeoutGuard';
 import { Button } from '@/app/components/ui/button';
+import { useIsTimedOut } from '@/app/hooks/useIsTimedOut';
 import { useGetBusinessQuery } from '@/app/redux/features/businessApi/businessApi';
 import { useAppSelector } from '@/app/redux/store';
 import { ReportTargetTypeEnum } from '@/app/types/report/ReportType';
@@ -18,6 +20,7 @@ export default function BusinessDetails() {
   const router = useRouter();
   const { businessId } = useParams();
   const { user, role } = useAppSelector((state) => state.user);
+  const { isTimedOut } = useIsTimedOut();
 
   const {
     data: business,
@@ -49,14 +52,17 @@ export default function BusinessDetails() {
               ownerId={business.ownerId}
             />
             {checkIfUserCanEdit() && (
-              <Button
-                onClick={() =>
-                  router.push(`/dashboard/businesses/${businessId}/edit`)
-                }
-                className='nm-flat-blue-500-sm hover:nm-flat-blue-600-sm'
-              >
-                Edit business
-              </Button>
+              <TimeoutGuard>
+                <Button
+                  disabled={isTimedOut}
+                  onClick={() =>
+                    router.push(`/dashboard/businesses/${businessId}/edit`)
+                  }
+                  className='nm-flat-blue-500-sm hover:nm-flat-blue-600-sm'
+                >
+                  Edit business
+                </Button>
+              </TimeoutGuard>
             )}
           </div>
         </div>

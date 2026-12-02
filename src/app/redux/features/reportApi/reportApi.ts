@@ -45,7 +45,12 @@ export const reportApi = reportApiWithTag.injectEndpoints({
     }),
     resolveReport: builder.mutation<
       void,
-      { id: number; action: ReportResolveActionEnum; banReason?: string }
+      {
+        id: number;
+        action: ReportResolveActionEnum;
+        banReason?: string;
+        durationHours?: number | null;
+      }
     >({
       query: ({ id, ...body }) => ({
         url: `/reports/${id}/resolve`,

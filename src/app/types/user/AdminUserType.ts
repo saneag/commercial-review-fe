@@ -1,4 +1,5 @@
 import { UserRoleEnum } from '@/app/types/enums/UserRoleEnum';
+import { UserTimeoutType } from '@/app/types/user/UserType';
 
 export interface AdminUserType {
   id: number;
@@ -8,6 +9,7 @@ export interface AdminUserType {
   role: UserRoleEnum;
   isBanned: boolean;
   banReason: string | null;
+  timeout: UserTimeoutType | null;
   createdDate: string;
 }
 

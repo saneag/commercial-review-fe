@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { MoreVertical } from 'lucide-react';
 
 import ReportDialog from '@/app/components/report/ReportDialog';
+import TimeoutGuard from '@/app/components/TimeoutGuard';
 import { Button } from '@/app/components/ui/button';
 import {
   Dialog,
@@ -18,6 +19,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/app/components/ui/dropdown-menu';
+import { useIsTimedOut } from '@/app/hooks/useIsTimedOut';
 import { ReportTargetTypeEnum } from '@/app/types/report/ReportType';
 
 export interface ReportTarget {
@@ -41,34 +43,37 @@ export default function ContentActionsMenu({
 }: ContentActionsMenuProps) {
   const [reporting, setReporting] = useState<ReportTarget | null>(null);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+  const { isTimedOut } = useIsTimedOut();
 
   if (reportTargets.length === 0 && !onDelete) return null;
 
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger aria-label='More actions'>
-          <MoreVertical />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent>
-          {reportTargets.map((target) => (
-            <DropdownMenuItem
-              key={`${target.targetType}-${target.targetId}`}
-              onSelect={() => setReporting(target)}
-            >
-              Report {target.label}
-            </DropdownMenuItem>
-          ))}
-          {onDelete && (
-            <DropdownMenuItem
-              className='text-red-500 hover:text-red-600'
-              onSelect={() => setIsConfirmingDelete(true)}
-            >
-              {deleteLabel}
-            </DropdownMenuItem>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <TimeoutGuard>
+        <DropdownMenu>
+          <DropdownMenuTrigger disabled={isTimedOut} aria-label='More actions'>
+            <MoreVertical />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            {reportTargets.map((target) => (
+              <DropdownMenuItem
+                key={`${target.targetType}-${target.targetId}`}
+                onSelect={() => setReporting(target)}
+              >
+                Report {target.label}
+              </DropdownMenuItem>
+            ))}
+            {onDelete && (
+              <DropdownMenuItem
+                className='text-red-500 hover:text-red-600'
+                onSelect={() => setIsConfirmingDelete(true)}
+              >
+                {deleteLabel}
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </TimeoutGuard>
       {reporting && (
         <ReportDialog
           open
