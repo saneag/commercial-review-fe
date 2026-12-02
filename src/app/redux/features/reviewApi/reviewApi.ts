@@ -87,6 +87,24 @@ export const reviewApi = reviewApiWithTag.injectEndpoints({
         maxRetries: 0,
       },
     }),
+    deleteUserReview: builder.mutation<
+      void,
+      { businessId: number; userId: number }
+    >({
+      query: ({ businessId, userId }) => ({
+        url: `/businesses/${businessId}/reviews/${userId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: (result, error) =>
+        error ? [] : ['Review', 'Reviews', 'Comment', 'Comments'],
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        await queryFulfilled;
+        dispatch(businessApi.util.invalidateTags(['Business']));
+      },
+      extraOptions: {
+        maxRetries: 0,
+      },
+    }),
   }),
 });
 
@@ -98,4 +116,5 @@ export const {
   useCreateReviewMutation,
   useUpdateReviewMutation,
   useDeleteReviewMutation,
+  useDeleteUserReviewMutation,
 } = reviewApi;

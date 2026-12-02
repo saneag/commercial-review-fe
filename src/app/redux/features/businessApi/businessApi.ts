@@ -35,8 +35,11 @@ export const businessApi = businessApiWithTag.injectEndpoints({
       query: (id) => `/businesses/${id}`,
       providesTags: ['Business'],
     }),
-    getMyBusinesses: builder.query<BusinessType[], void>({
-      query: () => '/businesses/my',
+    getMyBusinesses: builder.query<
+      ResponseType<BusinessType>,
+      { pageNumber: number; pageSize: number }
+    >({
+      query: (params) => ({ url: '/businesses/my', params }),
       providesTags: ['Business'],
       extraOptions: {
         maxRetries: 1,
@@ -53,6 +56,15 @@ export const businessApi = businessApiWithTag.injectEndpoints({
       extraOptions: {
         maxRetries: 0,
       },
+    }),
+    deleteBusiness: builder.mutation<void, number>({
+      query: (businessId) => ({
+        url: `/businesses/${businessId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: (result, error) =>
+        error ? [] : ['Businesses', 'Business', 'BusinessRequests'],
+      extraOptions: { maxRetries: 0 },
     }),
     getBusinessRequests: builder.query<
       ResponseType<BusinessRequestType>,
@@ -126,5 +138,6 @@ export const {
   useApproveBusinessRequestMutation,
   useRejectBusinessRequestMutation,
   useCancelBusinessRequestMutation,
+  useDeleteBusinessMutation,
   useUpdateBusinessMutation,
 } = businessApi;

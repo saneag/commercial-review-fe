@@ -40,6 +40,21 @@ const nextConfig = {
         destination: '/businesses',
         permanent: false,
       },
+      {
+        source: '/settings',
+        destination: '/profile',
+        permanent: false,
+      },
+      {
+        source: '/profile/business/create',
+        destination: '/dashboard/businesses/create',
+        permanent: false,
+      },
+      {
+        source: '/profile/business/:businessId/edit',
+        destination: '/dashboard/businesses/:businessId/edit',
+        permanent: false,
+      },
     ];
   },
   images: {

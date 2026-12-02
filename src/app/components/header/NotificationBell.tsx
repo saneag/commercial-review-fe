@@ -37,17 +37,19 @@ const describe = (n: NotificationType) => {
     case NotificationTypeEnum.BusinessApproved:
       return {
         text: `Your business ${business} was approved`,
-        href: n.businessId ? `/businesses/${n.businessId}` : '/profile',
+        href: n.businessId
+          ? `/businesses/${n.businessId}`
+          : '/dashboard/businesses',
       };
     case NotificationTypeEnum.BusinessRejected:
       return {
         text: `Your business ${business} was not created`,
-        href: '/profile',
+        href: '/dashboard/businesses',
       };
     case NotificationTypeEnum.BusinessCancelled:
       return {
         text: `You cancelled the request for ${business}`,
-        href: '/profile',
+        href: '/dashboard/businesses',
       };
     case NotificationTypeEnum.ReviewCommented:
       return {
@@ -63,6 +65,18 @@ const describe = (n: NotificationType) => {
       return {
         text: `${actor} liked your comment on ${business}`,
         href: `/businesses/${n.businessId}/reviews`,
+      };
+    case NotificationTypeEnum.ReportReceived:
+      return {
+        text: `${actor} reported content that needs review`,
+        href: '/dashboard/reports',
+      };
+    case NotificationTypeEnum.ContentRemoved:
+      return {
+        text: n.businessTitle
+          ? `Your content on ${business} was removed by a moderator`
+          : 'Your content was removed by a moderator',
+        href: n.businessId ? `/businesses/${n.businessId}` : '/profile',
       };
     default:
       return { text: 'New notification', href: '/profile' };

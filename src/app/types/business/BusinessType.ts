@@ -28,6 +28,7 @@ export interface BusinessType extends BaseBusinessType {
   reviewsCount: number;
   logoPath: string | null;
   ownerId: number;
+  ownerName?: string;
   galleryPhotos: GalleryPhotoType[];
 }
 

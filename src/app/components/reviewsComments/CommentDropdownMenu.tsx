@@ -1,5 +1,6 @@
 import { MoreVertical } from 'lucide-react';
 
+import ContentActionsMenu from '@/app/components/report/ContentActionsMenu';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,6 +9,8 @@ import {
 } from '@/app/components/ui/dropdown-menu';
 import { useDeleteCommentMutation } from '@/app/redux/features/commentApi/commentApi';
 import { useAppSelector } from '@/app/redux/store';
+import { ReportTargetTypeEnum } from '@/app/types/report/ReportType';
+import { isAdminOrAbove } from '@/app/utils/permissions';
 
 interface CommentDropdownMenuProps {
   isUpdatingComment: boolean;
@@ -22,7 +25,7 @@ export default function CommentDropdownMenu({
   commentId,
   authorId,
 }: CommentDropdownMenuProps) {
-  const { user, isAuth } = useAppSelector((state) => state.user);
+  const { user, isAuth, role } = useAppSelector((state) => state.user);
 
   const [deleteComment] = useDeleteCommentMutation();
 
@@ -36,28 +39,48 @@ export default function CommentDropdownMenu({
     });
   };
 
+  if (!isAuth) return null;
+
+  if (authorId !== user?.id) {
+    return (
+      <ContentActionsMenu
+        reportTargets={[
+          {
+            label: 'comment',
+            targetType: ReportTargetTypeEnum.Comment,
+            targetId: commentId,
+          },
+          {
+            label: 'user',
+            targetType: ReportTargetTypeEnum.User,
+            targetId: authorId,
+          },
+        ]}
+        deleteLabel='Delete comment'
+        onDelete={isAdminOrAbove(role) ? handleCommentDelete : undefined}
+      />
+    );
+  }
+
   return (
-    isAuth &&
-    authorId === user?.id && (
-      <DropdownMenu>
-        <DropdownMenuTrigger>
-          <MoreVertical />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent>
-          <DropdownMenuItem
-            onClick={handleCommentEdit}
-            className='text-blue-500 hover:text-blue-600'
-          >
-            Edit
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={handleCommentDelete}
-            className='text-red-500 hover:text-red-600'
-          >
-            Delete
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    )
+    <DropdownMenu>
+      <DropdownMenuTrigger>
+        <MoreVertical />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem
+          onClick={handleCommentEdit}
+          className='text-blue-500 hover:text-blue-600'
+        >
+          Edit
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={handleCommentDelete}
+          className='text-red-500 hover:text-red-600'
+        >
+          Delete
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

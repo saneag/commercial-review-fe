@@ -3,9 +3,11 @@
 import { format } from 'date-fns';
 
 import { ScrollArea } from '@/app/components/ui/scroll-area';
+import { dashboardRoles } from '@/app/constants/routes';
+import RoleGuard from '@/app/providers/RoleGuard';
 import { useGetAppLogsQuery } from '@/app/redux/features/appLogsApi/appLogsApi';
 
-export default function AppLogs() {
+function AppLogs() {
   const { data: logs, isLoading } = useGetAppLogsQuery({
     pageIndex: 1,
     pageSize: 100,
@@ -42,3 +44,5 @@ export default function AppLogs() {
     </div>
   );
 }
+
+export default RoleGuard(AppLogs, dashboardRoles.logs);

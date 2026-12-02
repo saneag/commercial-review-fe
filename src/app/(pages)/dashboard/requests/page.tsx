@@ -24,6 +24,8 @@ import {
 } from '@/app/components/ui/dialog';
 import { Skeleton } from '@/app/components/ui/skeleton';
 import { Textarea } from '@/app/components/ui/textarea';
+import { dashboardRoles } from '@/app/constants/routes';
+import RoleGuard from '@/app/providers/RoleGuard';
 import {
   useApproveBusinessRequestMutation,
   useGetBusinessRequestsQuery,
@@ -35,7 +37,7 @@ import { showToastSuccess } from '@/app/utils/showToastMessage';
 
 const PAGE_SIZE = 10;
 
-export default function BusinessRequestsPage() {
+function BusinessRequestsPage() {
   const [pageNumber, setPageNumber] = useState(1);
   const [rejecting, setRejecting] = useState<BusinessRequestType | null>(null);
   const [reason, setReason] = useState('');
@@ -242,3 +244,5 @@ export default function BusinessRequestsPage() {
     </div>
   );
 }
+
+export default RoleGuard(BusinessRequestsPage, dashboardRoles.requests);
