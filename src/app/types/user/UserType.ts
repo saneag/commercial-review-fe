@@ -25,6 +25,6 @@ export interface UserIdentityType extends UserType {
   timeout: UserTimeoutType | null;
 }
 
-export interface UserUpdateType extends BaseUserType {
+export interface UserUpdateType extends Omit<BaseUserType, 'email'> {
   avatar: File | null;
 }

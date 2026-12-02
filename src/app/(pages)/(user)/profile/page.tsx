@@ -3,6 +3,7 @@
 import { Card, CardContent } from '@/app/components/ui/card';
 import MyBusiness from '@/app/components/userPage/myBusiness/MyBusiness';
 import MyComments from '@/app/components/userPage/myComments/MyComments';
+import ChangePasswordForm from '@/app/components/userPage/userProfile/ChangePasswordForm';
 import UserProfileForm from '@/app/components/userPage/userProfile/userProfileForm';
 
 export default function UserProfilePage() {
@@ -12,6 +13,11 @@ export default function UserProfilePage() {
         <Card className='shadow-md'>
           <CardContent className='p-6'>
             <UserProfileForm />
+          </CardContent>
+        </Card>
+        <Card className='mt-6 shadow-md'>
+          <CardContent className='p-6'>
+            <ChangePasswordForm />
           </CardContent>
         </Card>
       </div>

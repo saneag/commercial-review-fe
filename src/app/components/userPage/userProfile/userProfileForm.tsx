@@ -10,6 +10,8 @@ import InputFormField from '@/app/components/formFields/InputFormField';
 import TimeoutGuard from '@/app/components/TimeoutGuard';
 import { Button } from '@/app/components/ui/button';
 import { Form } from '@/app/components/ui/form';
+import { Input } from '@/app/components/ui/input';
+import { Label } from '@/app/components/ui/label';
 import { useIsTimedOut } from '@/app/hooks/useIsTimedOut';
 import { useUpdateUserMutation } from '@/app/redux/features/userApi/userApi';
 import { useAppSelector } from '@/app/redux/store';
@@ -27,7 +29,6 @@ export default function UserProfileForm() {
     defaultValues: {
       firstName: '',
       lastName: '',
-      email: '',
       avatar: null,
     },
     mode: 'onChange',
@@ -39,7 +40,6 @@ export default function UserProfileForm() {
       form.reset({
         firstName: user.firstName,
         lastName: user.lastName,
-        email: user.email,
         avatar: user.avatarPath,
       });
     }
@@ -50,7 +50,6 @@ export default function UserProfileForm() {
       const formData = new FormData();
       formData.append('firstName', data.firstName);
       formData.append('lastName', data.lastName);
-      formData.append('email', data.email);
       formData.append('avatar', data.avatar ?? '');
 
       await updateUser({
@@ -62,7 +61,6 @@ export default function UserProfileForm() {
       form.reset({
         firstName: user?.firstName ?? '',
         lastName: user?.lastName ?? '',
-        email: user?.email ?? '',
         avatar: user?.avatarPath ?? '',
       });
     }
@@ -94,12 +92,16 @@ export default function UserProfileForm() {
                 isRequired
                 isDisabled={!isEdit}
               />
-              <div className='hidden'>
-                <InputFormField
-                  label='email'
-                  displayLabel='Email'
-                  isRequired
-                  isDisabled={!isEdit}
+              <div className='space-y-2'>
+                <Label htmlFor='email' className='text-lg text-gray-500'>
+                  Email
+                </Label>
+                <Input
+                  id='email'
+                  value={user?.email ?? ''}
+                  readOnly
+                  disabled
+                  className='w-full nm-flat-white-sm'
                 />
               </div>
             </div>

@@ -54,6 +54,21 @@ const advancedPassword = z
       'Password must contain at least 8 characters, including at least one letter and one number.',
   });
 
+export const changePasswordFormSchema = z
+  .object({
+    currentPassword: password,
+    newPassword: advancedPassword,
+    confirmPassword: z.string().min(1, { message: 'Password is required.' }),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: 'Passwords do not match.',
+    path: ['confirmPassword'],
+  })
+  .refine((data) => data.newPassword !== data.currentPassword, {
+    message: 'New password must differ from the current password.',
+    path: ['newPassword'],
+  });
+
 export const loginFormSchema = z.object({
   email,
   password,

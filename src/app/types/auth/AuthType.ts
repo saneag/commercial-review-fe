@@ -20,6 +20,12 @@ export interface ResetPasswordConfirmType extends BaseAuthType {
   resetPasswordCode: string;
 }
 
+export interface ChangePasswordType {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}
+
 export type AuthType =
   | LoginType
   | RegisterType

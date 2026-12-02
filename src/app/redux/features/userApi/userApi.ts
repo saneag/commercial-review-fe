@@ -1,5 +1,6 @@
 import { apiSlice } from '@/app/redux/features/baseQuery';
 import {
+  ChangePasswordType,
   LoginType,
   RegisterType,
   ResetPasswordConfirmType,
@@ -95,6 +96,16 @@ export const userApi = userApiWithTag.injectEndpoints({
         maxRetries: 1,
       },
     }),
+    changePassword: builder.mutation<{ message: string }, ChangePasswordType>({
+      query: (body) => ({
+        url: '/users/change-password',
+        method: 'POST',
+        body,
+      }),
+      extraOptions: {
+        maxRetries: 0,
+      },
+    }),
     deleteUser: builder.mutation<void, number>({
       query: (id) => ({
         url: `/users/${id}`,
@@ -122,5 +133,6 @@ export const {
   useLazyVerifyResetCodeQuery,
   useResetPasswordConfirmMutation,
   useUpdateUserMutation,
+  useChangePasswordMutation,
   useDeleteUserMutation,
 } = userApi;
