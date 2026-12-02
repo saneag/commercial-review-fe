@@ -1,10 +1,19 @@
 import { apiSlice } from '@/app/redux/features/baseQuery';
-import { BusinessType } from '@/app/types/business/BusinessType';
+import {
+  BusinessRequestType,
+  BusinessType,
+} from '@/app/types/business/BusinessType';
 import { BusinessQueryParams } from '@/app/types/QueryParams';
 import { ResponseType } from '@/app/types/ResponseType';
 
 const businessApiWithTag = apiSlice.enhanceEndpoints({
-  addTagTypes: ['Business', 'Businesses'],
+  addTagTypes: [
+    'Business',
+    'Businesses',
+    'BusinessRequests',
+    'Notifications',
+    'UnreadNotifications',
+  ],
 });
 
 export const businessApi = businessApiWithTag.injectEndpoints({
@@ -26,7 +35,7 @@ export const businessApi = businessApiWithTag.injectEndpoints({
       query: (id) => `/businesses/${id}`,
       providesTags: ['Business'],
     }),
-    getMyBusiness: builder.query<BusinessType, void>({
+    getMyBusinesses: builder.query<BusinessType[], void>({
       query: () => '/businesses/my',
       providesTags: ['Business'],
       extraOptions: {
@@ -39,10 +48,56 @@ export const businessApi = businessApiWithTag.injectEndpoints({
         method: 'POST',
         body,
       }),
-      invalidatesTags: (result, error) => (error ? [] : ['Businesses']),
+      invalidatesTags: (result, error) =>
+        error ? [] : ['Businesses', 'Business', 'BusinessRequests'],
       extraOptions: {
         maxRetries: 0,
       },
+    }),
+    getBusinessRequests: builder.query<
+      ResponseType<BusinessRequestType>,
+      { pageNumber: number; pageSize: number }
+    >({
+      query: (params) => ({ url: '/business-requests', params }),
+      providesTags: ['BusinessRequests'],
+    }),
+    approveBusinessRequest: builder.mutation<void, number>({
+      query: (businessId) => ({
+        url: `/business-requests/${businessId}/approve`,
+        method: 'POST',
+      }),
+      invalidatesTags: [
+        'BusinessRequests',
+        'Businesses',
+        'UnreadNotifications',
+      ],
+      extraOptions: { maxRetries: 0 },
+    }),
+    rejectBusinessRequest: builder.mutation<
+      void,
+      { businessId: number; reason?: string }
+    >({
+      query: ({ businessId, reason }) => ({
+        url: `/business-requests/${businessId}/reject`,
+        method: 'POST',
+        body: { reason: reason || null },
+      }),
+      invalidatesTags: ['BusinessRequests', 'UnreadNotifications'],
+      extraOptions: { maxRetries: 0 },
+    }),
+    cancelBusinessRequest: builder.mutation<void, number>({
+      query: (businessId) => ({
+        url: `/business-requests/${businessId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: [
+        'Business',
+        'Businesses',
+        'BusinessRequests',
+        'Notifications',
+        'UnreadNotifications',
+      ],
+      extraOptions: { maxRetries: 0 },
     }),
     updateBusiness: builder.mutation<
       BusinessType,
@@ -65,7 +120,11 @@ export const businessApi = businessApiWithTag.injectEndpoints({
 export const {
   useGetBusinessesQuery,
   useGetBusinessQuery,
-  useGetMyBusinessQuery,
+  useGetMyBusinessesQuery,
   useCreateBusinessMutation,
+  useGetBusinessRequestsQuery,
+  useApproveBusinessRequestMutation,
+  useRejectBusinessRequestMutation,
+  useCancelBusinessRequestMutation,
   useUpdateBusinessMutation,
 } = businessApi;

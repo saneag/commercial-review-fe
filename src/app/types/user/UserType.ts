@@ -1,8 +1,9 @@
+import { UserRoleEnum } from '@/app/types/enums/UserRoleEnum';
+
 export interface BaseUserType {
   firstName: string;
   lastName: string;
   email: string;
-  userName?: string;
 }
 
 export interface UserType extends BaseUserType {
@@ -10,11 +11,10 @@ export interface UserType extends BaseUserType {
   avatarPath: string;
 }
 
-export interface UserUpdateType extends BaseUserType {
-  avatar: File | null;
+export interface UserIdentityType extends UserType {
+  role: UserRoleEnum;
 }
 
-export interface UserLoginType {
-  accessToken: string;
-  refreshToken: string;
+export interface UserUpdateType extends BaseUserType {
+  avatar: File | null;
 }

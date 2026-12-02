@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { motion, useMotionValueEvent, useScroll } from 'framer-motion';
 
 import Links from '@/app/components/header/Links';
+import NotificationBell from '@/app/components/header/NotificationBell';
 import UserDropdown from '@/app/components/header/UserDropdown';
 import HomeLogoLink from '@/app/components/HomeLogoLink';
 
@@ -40,7 +41,10 @@ export default function Header() {
       <div>
         <Links />
       </div>
-      <UserDropdown />
+      <div className='flex items-center gap-2'>
+        <NotificationBell />
+        <UserDropdown />
+      </div>
     </motion.div>
   );
 }

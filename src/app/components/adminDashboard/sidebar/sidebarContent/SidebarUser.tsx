@@ -2,6 +2,7 @@ import { LogOut, User } from 'lucide-react';
 
 import { Button } from '@/app/components/ui/button';
 import { resetUserOnLogout } from '@/app/redux/features/slices/userSlice';
+import { useLogoutUserMutation } from '@/app/redux/features/userApi/userApi';
 import { useAppDispatch, useAppSelector } from '@/app/redux/store';
 
 export default function SidebarUser() {
@@ -9,7 +10,12 @@ export default function SidebarUser() {
 
   const user = useAppSelector((state) => state.user.user);
 
-  const handleUserLogout = () => {
+  const [logout] = useLogoutUserMutation();
+
+  const handleUserLogout = async () => {
+    await logout()
+      .unwrap()
+      .catch(() => {});
     dispatch(resetUserOnLogout());
   };
 

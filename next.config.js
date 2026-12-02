@@ -1,3 +1,11 @@
+// /api and /uploads are proxied to the backend. In `next dev` that is the local API;
+// API_INTERNAL_URL overrides either default.
+const apiOrigin =
+  process.env.API_INTERNAL_URL ||
+  (process.env.NODE_ENV === 'development'
+    ? 'http://localhost:5100'
+    : 'http://commercial-review-api:8080');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: false,
@@ -17,11 +25,11 @@ const nextConfig = {
     return [
       {
         source: '/api/:path*',
-        destination: 'http://commercial-review-api:8080/api/:path*',
+        destination: apiOrigin + '/api/:path*',
       },
       {
         source: '/uploads/:path*',
-        destination: 'http://commercial-review-api:8080/uploads/:path*',
+        destination: apiOrigin + '/uploads/:path*',
       },
     ];
   },

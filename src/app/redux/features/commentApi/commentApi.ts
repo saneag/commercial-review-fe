@@ -4,6 +4,7 @@ import {
   CommentType,
   CommentUpdateType,
 } from '@/app/types/comment/CommentType';
+import { UserCommentType } from '@/app/types/comment/UserCommentType';
 import { CommentQueryParams } from '@/app/types/QueryParams';
 import { ResponseType } from '@/app/types/ResponseType';
 
@@ -35,6 +36,13 @@ export const commentApi = commentApiWithTag.injectEndpoints({
       // forceRefetch({ currentArg, previousArg }) {
       //   return currentArg?.pageNumber !== previousArg?.pageNumber;
       // },
+    }),
+    getMyComments: builder.query<
+      ResponseType<UserCommentType>,
+      { pageNumber: number; pageSize: number }
+    >({
+      query: (params) => ({ url: '/users/me/comments', params }),
+      providesTags: ['Comments'],
     }),
     getComment: builder.query<CommentType, { id: number }>({
       query: ({ id }) => `/comments/${id}`,
@@ -91,6 +99,7 @@ export const commentApi = commentApiWithTag.injectEndpoints({
 export const {
   useGetCommentsQuery,
   useGetCommentQuery,
+  useGetMyCommentsQuery,
   useCreateCommentMutation,
   useUpdateCommentMutation,
   useDeleteCommentMutation,

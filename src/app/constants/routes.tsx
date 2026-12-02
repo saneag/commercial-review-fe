@@ -1,5 +1,6 @@
 import {
   Building,
+  ClipboardCheck,
   FileClock,
   LucideLayoutDashboard,
   MessageCircle,
@@ -27,6 +28,11 @@ export const adminLinksDashboard: LinkType[] = [
     label: 'Businesses',
     path: '/dashboard/businesses',
     icon: <Building size={20} />,
+  },
+  {
+    label: 'Requests',
+    path: '/dashboard/requests',
+    icon: <ClipboardCheck size={20} />,
   },
   {
     label: 'Settings',

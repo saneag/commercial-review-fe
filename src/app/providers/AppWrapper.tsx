@@ -1,65 +1,26 @@
 'use client';
 
-import { ReactNode, useCallback, useEffect } from 'react';
-
-import { jwtDecode } from 'jwt-decode';
+import { ReactNode, useEffect } from 'react';
 
 import { Toaster } from '@/app/components/ui/toaster';
 import {
-  getUserAccessToken,
-  getUserRefreshToken,
   resetUserOnLogout,
-  setUser,
-  setUserRole,
+  setSession,
 } from '@/app/redux/features/slices/userSlice';
-import { useLazyGetUserQuery } from '@/app/redux/features/userApi/userApi';
-import { useAppDispatch, useAppSelector } from '@/app/redux/store';
-import { UserJwtClaimsEnum } from '@/app/types/enums/UserJwtClaimsEnum';
+import { useLazyGetUserIdentityQuery } from '@/app/redux/features/userApi/userApi';
+import { useAppDispatch } from '@/app/redux/store';
 
 export default function AppWrapper({ children }: { children: ReactNode }) {
   const dispatch = useAppDispatch();
-  const [getUser, { data: user, isError }] = useLazyGetUserQuery();
-  const accessToken = useAppSelector((state) => state.user.accessToken);
+  const [getIdentity] = useLazyGetUserIdentityQuery();
 
   useEffect(() => {
-    dispatch(getUserAccessToken());
-    dispatch(getUserRefreshToken());
-  }, [dispatch]);
-
-  const getUserFromToken = useCallback(() => {
-    try {
-      if (accessToken) {
-        const decoded: any = jwtDecode(accessToken);
-        const userId = decoded[UserJwtClaimsEnum.UserId];
-        const role = decoded[UserJwtClaimsEnum.Role];
-        dispatch(setUserRole(Number(role)));
-        getUser(userId);
-      }
-    } catch (error) {
-      dispatch(resetUserOnLogout());
-    }
-  }, [accessToken, dispatch, getUser]);
-
-  useEffect(() => {
-    getUserFromToken();
-  }, [getUserFromToken]);
-
-  useEffect(() => {
-    if (user) {
-      dispatch(
-        setUser({
-          user: user,
-          isAuth: true,
-        })
-      );
-    }
-  }, [user, dispatch]);
-
-  useEffect(() => {
-    if (isError) {
-      dispatch(resetUserOnLogout());
-    }
-  }, [dispatch, isError]);
+    // The session cookie is verified in the background while the page renders.
+    getIdentity()
+      .unwrap()
+      .then((identity) => dispatch(setSession(identity)))
+      .catch(() => dispatch(resetUserOnLogout()));
+  }, [dispatch, getIdentity]);
 
   return (
     <>

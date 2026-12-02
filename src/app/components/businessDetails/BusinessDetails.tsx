@@ -9,13 +9,12 @@ import ReviewsList from '@/app/components/reviewsList/ReviewsList';
 import { Button } from '@/app/components/ui/button';
 import { useGetBusinessQuery } from '@/app/redux/features/businessApi/businessApi';
 import { useAppSelector } from '@/app/redux/store';
-import { UserRoleEnum } from '@/app/types/enums/UserRoleEnum';
 import { showToastError } from '@/app/utils/showToastMessage';
 
 export default function BusinessDetails() {
   const router = useRouter();
   const { businessId } = useParams();
-  const { user, role } = useAppSelector((state) => state.user);
+  const { user } = useAppSelector((state) => state.user);
 
   const {
     data: business,
@@ -28,12 +27,7 @@ export default function BusinessDetails() {
   }
 
   const checkIfUserCanEdit = () => {
-    return (
-      user &&
-      business &&
-      user.id === business.ownerId &&
-      (role === UserRoleEnum.ADMIN || role === UserRoleEnum.SUPER_ADMIN)
-    );
+    return user && business && user.id === business.ownerId;
   };
 
   return (
@@ -44,7 +38,9 @@ export default function BusinessDetails() {
           <p className='text-4xl font-semibold'>{business.title}</p>
           {checkIfUserCanEdit() && (
             <Button
-              onClick={() => router.push(`/dashboard/businesses/${businessId}`)}
+              onClick={() =>
+                router.push(`/profile/business/${businessId}/edit`)
+              }
               className='nm-flat-blue-500-sm hover:nm-flat-blue-600-sm'
             >
               Edit business

@@ -68,7 +68,7 @@ export default function Businesses() {
         />
       </div>
       <div className='w-full flex-1'>
-        <BusinessesList />
+        <BusinessesList showAddBusinessButton />
       </div>
     </div>
   );

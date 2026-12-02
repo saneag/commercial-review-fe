@@ -16,13 +16,26 @@ export interface AddressType {
   longitude: string;
 }
 
+export enum BusinessStatusEnum {
+  Approved = 0,
+  Pending = 1,
+}
+
 export interface BusinessType extends BaseBusinessType {
   id: number;
+  status: BusinessStatusEnum;
   rating: number;
   reviewsCount: number;
   logoPath: string | null;
   ownerId: number;
   galleryPhotos: GalleryPhotoType[];
+}
+
+export interface BusinessRequestType {
+  business: BusinessType;
+  ownerName: string;
+  ownerEmail: string;
+  createdDate: string;
 }
 
 export interface BusinessCreateType extends BaseBusinessType {

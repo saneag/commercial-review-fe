@@ -10,29 +10,23 @@ import { RegisterType } from '@/app/types/auth/AuthType';
 import { RegisterFieldType } from '@/app/types/auth/FormFieldsType';
 import { registerFormSchema } from '@/app/utils/formValidations/authFormSchema';
 import { showToastSuccess } from '@/app/utils/showToastMessage';
+import { splitFullName } from '@/app/utils/splitFullName';
 
 export default function SignUpPage() {
   const router = useRouter();
   const [registerUser, { isLoading, isError }] = useRegisterUserMutation();
 
   const defaultValues: RegisterType = {
-    firstName: '',
-    lastName: '',
+    name: '',
     email: '',
     password: '',
     confirmPassword: '',
-    userName: '',
   };
 
   const registerFields: RegisterFieldType[] = [
     {
-      label: 'firstName',
-      displayLabel: 'First Name',
-      isRequired: true,
-    },
-    {
-      label: 'lastName',
-      displayLabel: 'Last Name',
+      label: 'name',
+      displayLabel: 'Name',
       isRequired: true,
     },
     {
@@ -52,16 +46,15 @@ export default function SignUpPage() {
       type: 'password',
       isRequired: true,
     },
-    {
-      label: 'userName',
-      displayLabel: 'Username',
-      isRequired: false,
-    },
   ];
 
   const onSubmit = async (data: AuthFormSchemaState) => {
     try {
-      const response: any = await registerUser(data);
+      const { name, ...rest } = data as RegisterType;
+      const response: any = await registerUser({
+        ...rest,
+        ...splitFullName(name),
+      });
       if (response.error) {
         return;
       }

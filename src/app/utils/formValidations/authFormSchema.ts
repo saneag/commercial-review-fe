@@ -1,5 +1,7 @@
 import z from 'zod';
 
+import { splitFullName } from '@/app/utils/splitFullName';
+
 export const firstName = z
   .string({
     invalid_type_error: 'Invalid first name format.',
@@ -13,8 +15,15 @@ export const lastName = z
     invalid_type_error: 'Invalid last name format.',
     required_error: 'Last name is required.',
   })
-  .min(1, { message: 'Last name is required.' })
   .max(50, { message: 'Last name must be less than 50 characters.' });
+
+export const name = z
+  .string({
+    invalid_type_error: 'Invalid name format.',
+    required_error: 'Name is required.',
+  })
+  .trim()
+  .min(1, { message: 'Name is required.' });
 
 export const email = z
   .string({
@@ -52,13 +61,21 @@ export const loginFormSchema = z.object({
 
 export const registerFormSchema = z
   .object({
-    firstName,
-    lastName,
+    name,
     email,
     password: advancedPassword,
     confirmPassword: z.string(),
-    userName: z.string().optional(),
   })
+  .refine(
+    (data) => {
+      const { firstName, lastName } = splitFullName(data.name);
+      return firstName.length <= 50 && lastName.length <= 50;
+    },
+    {
+      message: 'First and last name must each be less than 50 characters.',
+      path: ['name'],
+    }
+  )
   .refine((data) => data.password === data.confirmPassword, {
     message: 'Passwords do not match.',
     path: ['confirmPassword'],

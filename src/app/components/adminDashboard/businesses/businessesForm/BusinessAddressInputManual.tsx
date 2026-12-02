@@ -3,6 +3,12 @@ import { Search } from 'lucide-react';
 import BusinessAddressTooltip from '@/app/components/adminDashboard/businesses/businessesForm/BusinessAddressTooltip';
 import InputFormField from '@/app/components/formFields/InputFormField';
 import { Button } from '@/app/components/ui/button';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/app/components/ui/tooltip';
 import { BusinessAddressInputEnum } from '@/app/types/enums/BusinessAddressInputEnum';
 
 interface BusinessAddressInputManualProps {
@@ -27,14 +33,25 @@ export default function BusinessAddressInputManual({
             businessAddressInputType={businessAddressInputType}
           />
         </div>
-        <Button
-          className='absolute right-0 top-0 h-fit py-1'
-          variant='ghost'
-          size='icon'
-          onClick={() => handleInputTypeChange(BusinessAddressInputEnum.AUTO)}
-        >
-          <Search />
-        </Button>
+        <TooltipProvider delayDuration={200}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type='button'
+                className='absolute right-0 top-0 h-fit py-1'
+                variant='ghost'
+                size='icon'
+                aria-label='Search by address'
+                onClick={() =>
+                  handleInputTypeChange(BusinessAddressInputEnum.AUTO)
+                }
+              >
+                <Search />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Search by address</TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       </div>
       <InputFormField
         label='address.latitude'
