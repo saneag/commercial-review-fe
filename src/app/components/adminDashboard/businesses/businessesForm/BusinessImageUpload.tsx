@@ -26,7 +26,7 @@ export default function BusinessImageUpload() {
         control={form.control}
         render={({ field }) => (
           <FormItem className='px-1'>
-            <FormLabel>Images</FormLabel>
+            <FormLabel className='text-lg text-gray-500'>Images</FormLabel>
             <FormControl>
               <ImageUploading
                 multiple
