@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Store } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 
+import AddBusinessButton from '@/app/components/businessesList/AddBusinessButton';
 import BusinessCard from '@/app/components/businessesList/businessCard/BusinessCard';
 import BusinessCardSkeleton from '@/app/components/businessesList/businessCard/BusinessCardSkeleton';
 import ListToolbarSkeleton from '@/app/components/ListToolbarSkeleton';
@@ -23,7 +24,13 @@ import { useAppDispatch, useAppSelector } from '@/app/redux/store';
 import { ListType } from '@/app/types/ListType';
 import { showToastError } from '@/app/utils/showToastMessage';
 
-export default function BusinessesList() {
+interface BusinessesListProps {
+  showAddBusinessButton?: boolean;
+}
+
+export default function BusinessesList({
+  showAddBusinessButton = false,
+}: BusinessesListProps) {
   const dispatch = useAppDispatch();
   const searchParams = useSearchParams();
 
@@ -87,25 +94,28 @@ export default function BusinessesList() {
 
   return (
     <div className='space-y-4'>
-      <div className='flex flex-wrap-reverse items-center justify-end gap-3 pr-3 max-sm:justify-center'>
-        {isLoading || !isPageReady ? (
-          <ListToolbarSkeleton />
-        ) : (
-          <>
-            <div className='max-lg:hidden'>
-              <SortDropdown
-                sortBy={filter.sort.sortBy}
-                sortDirection={filter.sort.sortDirection}
-                sortOptions={businessSortOptions}
-                setSortFilter={setBusinessSortFilter}
+      <div className='flex flex-wrap items-center justify-between gap-3 pr-3 max-sm:justify-center'>
+        <div>{showAddBusinessButton && <AddBusinessButton />}</div>
+        <div className='flex flex-wrap-reverse items-center justify-end gap-3 max-sm:justify-center'>
+          {isLoading || !isPageReady ? (
+            <ListToolbarSkeleton />
+          ) : (
+            <>
+              <div className='max-lg:hidden'>
+                <SortDropdown
+                  sortBy={filter.sort.sortBy}
+                  sortDirection={filter.sort.sortDirection}
+                  sortOptions={businessSortOptions}
+                  setSortFilter={setBusinessSortFilter}
+                />
+              </div>
+              <ListTypeChangeButtons
+                listType={listType}
+                setListType={setListType}
               />
-            </div>
-            <ListTypeChangeButtons
-              listType={listType}
-              setListType={setListType}
-            />
-          </>
-        )}
+            </>
+          )}
+        </div>
       </div>
       <div
         className={`gap-4 ${listType === ListType.List ? 'flex w-full flex-col' : 'grid grid-cols-2 max-md:grid-cols-1'}`}

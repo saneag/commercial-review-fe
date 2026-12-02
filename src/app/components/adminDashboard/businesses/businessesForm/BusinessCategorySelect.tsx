@@ -39,24 +39,22 @@ export default function BusinessCategorySelect() {
             value={String(field.value)}
           >
             <FormControl>
-              <>
-                <SelectTrigger className='w-full nm-flat-white-sm focus-visible:ring-1 focus-visible:ring-blue-500'>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {categoryFilterArray
-                    .filter((it) => it.value !== CategoryFilterEnum.ALL)
-                    .map((category) => (
-                      <SelectItem
-                        key={category.value}
-                        value={String(category.value)}
-                      >
-                        {category.label}
-                      </SelectItem>
-                    ))}
-                </SelectContent>
-              </>
+              <SelectTrigger className='w-full nm-flat-white-sm focus-visible:ring-1 focus-visible:ring-blue-500'>
+                <SelectValue />
+              </SelectTrigger>
             </FormControl>
+            <SelectContent>
+              {categoryFilterArray
+                .filter((it) => it.value !== CategoryFilterEnum.ALL)
+                .map((category) => (
+                  <SelectItem
+                    key={category.value}
+                    value={String(category.value)}
+                  >
+                    {category.label}
+                  </SelectItem>
+                ))}
+            </SelectContent>
           </Select>
           <FormMessage />
         </FormItem>

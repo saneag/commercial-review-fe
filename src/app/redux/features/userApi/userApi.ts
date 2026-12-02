@@ -5,7 +5,7 @@ import {
   ResetPasswordConfirmType,
   ResetPasswordType,
 } from '@/app/types/auth/AuthType';
-import { UserLoginType, UserType } from '@/app/types/user/UserType';
+import { UserIdentityType, UserType } from '@/app/types/user/UserType';
 
 const userApiWithTag = apiSlice.enhanceEndpoints({
   addTagTypes: ['User'],
@@ -21,11 +21,17 @@ export const userApi = userApiWithTag.injectEndpoints({
       query: (id) => `/users/${id}`,
       providesTags: ['User'],
     }),
-    getUserIdentity: builder.query<UserType, void>({
+    getUserIdentity: builder.query<UserIdentityType, void>({
       query: () => '/users/identity',
       providesTags: ['User'],
     }),
-    loginUser: builder.mutation<UserLoginType, Partial<LoginType>>({
+    logoutUser: builder.mutation<void, void>({
+      query: () => ({ url: '/users/logout', method: 'POST' }),
+      extraOptions: {
+        maxRetries: 0,
+      },
+    }),
+    loginUser: builder.mutation<UserIdentityType, Partial<LoginType>>({
       query: (body) => ({
         url: '/users/login',
         method: 'POST',
@@ -93,9 +99,6 @@ export const userApi = userApiWithTag.injectEndpoints({
         maxRetries: 1,
       },
     }),
-    checkUserName: builder.query<void, string>({
-      query: (userName) => `/users/checkUserName?nameToCheck=${userName}`,
-    }),
   }),
 });
 
@@ -107,10 +110,10 @@ export const {
   useGetUserIdentityQuery,
   useLazyGetUserIdentityQuery,
   useLoginUserMutation,
+  useLogoutUserMutation,
   useRegisterUserMutation,
   useResetPasswordMutation,
   useResetPasswordConfirmMutation,
   useUpdateUserMutation,
   useDeleteUserMutation,
-  useCheckUserNameQuery,
 } = userApi;

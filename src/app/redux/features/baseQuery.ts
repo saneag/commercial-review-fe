@@ -3,47 +3,68 @@ import qs from 'qs';
 
 import {
   resetUserOnLogout,
-  setAccessToken,
-  setRefreshToken,
+  setSession,
 } from '@/app/redux/features/slices/userSlice';
 
+// Auth tokens are HttpOnly cookies, sent automatically with same-origin requests.
 const baseQuery = fetchBaseQuery({
   baseUrl: process.env.NEXT_PUBLIC_API_URL,
+  credentials: 'include',
   paramsSerializer: (params) => qs.stringify(params, { arrayFormat: 'repeat' }),
-  prepareHeaders: (headers, { getState }: any) => {
-    const accessToken = getState().user.accessToken;
-
-    if (accessToken) {
-      headers.set('authorization', `Bearer ${accessToken}`);
-    }
-
-    return headers;
-  },
 });
+
+const AUTH_ENDPOINTS = [
+  '/users/login',
+  '/users/logout',
+  '/users/refresh-token',
+];
+
+type RefreshOutcome = 'refreshed' | 'rejected' | 'unreachable';
+
+// Refresh tokens are single-use, so concurrent 401s must share one refresh call.
+let refreshPromise: Promise<RefreshOutcome> | null = null;
+
+const refreshSession = (api: any, extraOptions: any) => {
+  if (!refreshPromise) {
+    refreshPromise = (async (): Promise<RefreshOutcome> => {
+      const refreshResult: any = await baseQuery(
+        { url: '/users/refresh-token', method: 'POST' },
+        api,
+        extraOptions
+      );
+
+      if (refreshResult.data) {
+        api.dispatch(setSession(refreshResult.data));
+
+        return 'refreshed';
+      }
+
+      return refreshResult.error?.status === 'FETCH_ERROR'
+        ? 'unreachable'
+        : 'rejected';
+    })().finally(() => {
+      refreshPromise = null;
+    });
+  }
+
+  return refreshPromise;
+};
 
 const baseQueryWithReAuth = async (args: any, api: any, extraOptions: any) => {
   let result = await baseQuery(args, api, extraOptions);
 
-  if (result.error?.status === 401) {
-    const refreshResult: any = await baseQuery(
-      {
-        url: '/users/refresh-token',
-        method: 'POST',
-        body: {
-          refreshToken: api.getState().user.refreshToken,
-        },
-      },
-      api,
-      extraOptions
-    );
+  const url = typeof args === 'string' ? args : args.url;
 
-    if (refreshResult.data) {
-      api.dispatch(setAccessToken(refreshResult.data.accessToken));
-      api.dispatch(setRefreshToken(refreshResult.data.refreshToken));
+  if (result.error?.status === 401 && !AUTH_ENDPOINTS.includes(url)) {
+    const outcome = await refreshSession(api, extraOptions);
 
+    if (outcome !== 'unreachable') {
+      // After a rejected refresh another tab may have rotated the cookies, so retry once.
       result = await baseQuery(args, api, extraOptions);
-    } else {
-      api.dispatch(resetUserOnLogout());
+
+      if (outcome === 'rejected' && result.error?.status === 401) {
+        api.dispatch(resetUserOnLogout());
+      }
     }
   }
 

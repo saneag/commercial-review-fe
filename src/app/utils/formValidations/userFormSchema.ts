@@ -18,7 +18,6 @@ export const userFormSchema = z.object({
   firstName,
   lastName,
   email,
-  userName: z.string().optional(),
   avatar: z
     .any()
     .refine((file) => file?.size <= MAX_FILE_SIZE, {

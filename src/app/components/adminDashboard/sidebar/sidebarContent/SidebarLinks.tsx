@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { adminLinksDashboard } from '@/app/constants/routes';
+import { useGetBusinessRequestsQuery } from '@/app/redux/features/businessApi/businessApi';
 
 interface SidebarLinkProps {
   setIsSidebarOpen: (value: boolean) => void;
@@ -13,6 +14,11 @@ export default function SidebarLinks({
   includeLabel = true,
 }: SidebarLinkProps) {
   const pathname = usePathname();
+  const { data: requests } = useGetBusinessRequestsQuery(
+    { pageNumber: 1, pageSize: 1 },
+    { pollingInterval: 30000 }
+  );
+  const pendingCount = requests?.totalCount ?? 0;
 
   return (
     <ul className='space-y-3'>
@@ -28,6 +34,11 @@ export default function SidebarLinks({
           >
             {link?.icon}
             {includeLabel && <span>{link.label}</span>}
+            {link.path === '/dashboard/requests' && pendingCount > 0 && (
+              <span className='rounded-full bg-amber-500 px-1.5 text-xs font-semibold text-white'>
+                {pendingCount}
+              </span>
+            )}
           </Link>
         </li>
       ))}

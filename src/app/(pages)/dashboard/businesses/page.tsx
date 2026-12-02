@@ -9,7 +9,7 @@ import { useSearchParams } from 'next/navigation';
 import BusinessCard from '@/app/components/businessesList/businessCard/BusinessCard';
 import BusinessesList from '@/app/components/businessesList/BusinessesList';
 import { Button } from '@/app/components/ui/button';
-import { useGetMyBusinessQuery } from '@/app/redux/features/businessApi/businessApi';
+import { useGetMyBusinessesQuery } from '@/app/redux/features/businessApi/businessApi';
 import {
   resetPagination,
   setPage,
@@ -22,7 +22,7 @@ export default function DashboardBusinesses() {
   const pageIndex = searchParams.get('pageIndex') || 1;
   const pageSize = searchParams.get('pageSize') || 6;
 
-  const { data: business, isLoading } = useGetMyBusinessQuery();
+  const { data: businesses, isLoading } = useGetMyBusinessesQuery();
 
   useEffect(() => {
     dispatch(
@@ -40,23 +40,24 @@ export default function DashboardBusinesses() {
   return (
     <div className='my-10 space-y-4'>
       <div className='space-y-10'>
-        {business ? (
+        {businesses && businesses.length > 0 && (
           <div className='space-y-2'>
-            <p className='text-3xl'>My business</p>
-            <BusinessCard business={business} />
-          </div>
-        ) : (
-          <div className='flex justify-end'>
-            {!isLoading && (
-              <Link href='/dashboard/businesses/create'>
-                <Button className='space-x-1 nm-flat-green-500-sm hover:nm-flat-green-600-sm'>
-                  <span>Add a business</span>
-                  <Plus size={20} />
-                </Button>
-              </Link>
-            )}
+            <p className='text-3xl'>My businesses</p>
+            {businesses.map((business) => (
+              <BusinessCard key={business.id} business={business} />
+            ))}
           </div>
         )}
+        <div className='flex justify-end'>
+          {!isLoading && (
+            <Link href='/dashboard/businesses/create'>
+              <Button className='space-x-1 bg-[#1db354] hover:bg-[#189a47]'>
+                <span>Add a business</span>
+                <Plus size={20} />
+              </Button>
+            </Link>
+          )}
+        </div>
         <BusinessesList />
       </div>
     </div>

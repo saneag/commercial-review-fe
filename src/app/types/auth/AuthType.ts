@@ -6,10 +6,8 @@ export interface BaseAuthType {
 export interface LoginType extends BaseAuthType {}
 
 export interface RegisterType extends BaseAuthType {
-  firstName: string;
-  lastName: string;
+  name: string;
   confirmPassword: string;
-  userName?: string;
 }
 
 export interface ResetPasswordType extends Omit<BaseAuthType, 'password'> {}

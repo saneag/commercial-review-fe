@@ -4,9 +4,13 @@ import { useAppSelector } from '@/app/redux/store';
 
 export default function NotAuthPageGuard(Component: any) {
   return function RouteGuardWrapper(props: any) {
-    const isAuth = useAppSelector((state) => state.user.isAuth);
+    const authStatus = useAppSelector((state) => state.user.authStatus);
 
-    if (!isAuth) {
+    if (authStatus === 'loading') {
+      return null;
+    }
+
+    if (authStatus === 'anonymous') {
       return <NotAuthComponent />;
     }
 

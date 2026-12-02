@@ -25,7 +25,6 @@ export default function UserProfileForm() {
       firstName: '',
       lastName: '',
       email: '',
-      userName: '',
       avatar: null,
     },
     mode: 'onChange',
@@ -38,7 +37,6 @@ export default function UserProfileForm() {
         firstName: user.firstName,
         lastName: user.lastName,
         email: user.email,
-        userName: user.userName,
         avatar: user.avatarPath,
       });
     }
@@ -50,7 +48,6 @@ export default function UserProfileForm() {
       formData.append('firstName', data.firstName);
       formData.append('lastName', data.lastName);
       formData.append('email', data.email);
-      formData.append('userName', data.userName ?? '');
       formData.append('avatar', data.avatar ?? '');
 
       await updateUser({
@@ -63,7 +60,6 @@ export default function UserProfileForm() {
         firstName: user?.firstName ?? '',
         lastName: user?.lastName ?? '',
         email: user?.email ?? '',
-        userName: user?.userName ?? '',
         avatar: user?.avatarPath ?? '',
       });
     }
@@ -106,18 +102,13 @@ export default function UserProfileForm() {
                   isDisabled={!isEdit}
                 />
               </div>
-              <InputFormField
-                label='userName'
-                displayLabel='User Name'
-                isDisabled={!isEdit}
-              />
             </div>
           </div>
           <div className='space-x-2'>
             {isEdit ? (
               <>
                 <Button
-                  className='bg-green-500 hover:bg-green-600'
+                  className='bg-[#1db354] hover:bg-[#189a47]'
                   type='submit'
                   key='submit'
                   disabled={isLoading}

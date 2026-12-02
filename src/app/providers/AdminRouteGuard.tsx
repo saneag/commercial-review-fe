@@ -6,11 +6,15 @@ import { UserRoleEnum } from '@/app/types/enums/UserRoleEnum';
 
 export default function AdminRouteGuard(Component: any) {
   return function RouteGuardWrapper(props: any) {
-    const isAuth = useAppSelector((state) => state.user.isAuth);
+    const authStatus = useAppSelector((state) => state.user.authStatus);
     const role = useAppSelector((state) => state.user.role);
 
+    if (authStatus === 'loading') {
+      return null;
+    }
+
     if (
-      !isAuth ||
+      authStatus !== 'authenticated' ||
       (role !== UserRoleEnum.ADMIN && role !== UserRoleEnum.SUPER_ADMIN)
     ) {
       return <NotAuthComponent />;

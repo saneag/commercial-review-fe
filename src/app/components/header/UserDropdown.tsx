@@ -10,6 +10,7 @@ import {
   AvatarImage,
 } from '@/app/components/ui/avatar';
 import { resetUserOnLogout } from '@/app/redux/features/slices/userSlice';
+import { useLogoutUserMutation } from '@/app/redux/features/userApi/userApi';
 import { useAppDispatch, useAppSelector } from '@/app/redux/store';
 import { DropdownContentFields } from '@/app/types/dropdown/DropdownContentFields';
 import { UserRoleEnum } from '@/app/types/enums/UserRoleEnum';
@@ -36,9 +37,14 @@ export default function UserDropdown() {
     DropdownContentFields[]
   >([]);
 
-  const handleUserLogout = useCallback(() => {
+  const [logout] = useLogoutUserMutation();
+
+  const handleUserLogout = useCallback(async () => {
+    await logout()
+      .unwrap()
+      .catch(() => {});
     dispatch(resetUserOnLogout());
-  }, [dispatch]);
+  }, [dispatch, logout]);
 
   useEffect(() => {
     if (isAuth) {

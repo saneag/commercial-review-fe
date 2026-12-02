@@ -3,7 +3,7 @@ import { fromAddress, setKey, setLanguage, setRegion } from 'react-geocode';
 import { useFormContext } from 'react-hook-form';
 
 import { debounce } from 'lodash';
-import { Hand, Loader2 } from 'lucide-react';
+import { Loader2, PencilLine } from 'lucide-react';
 
 import BusinessAddressTooltip from '@/app/components/adminDashboard/businesses/businessesForm/BusinessAddressTooltip';
 import RequiredFieldStar from '@/app/components/RequiredFieldStar';
@@ -16,6 +16,12 @@ import {
   FormMessage,
 } from '@/app/components/ui/form';
 import { Input } from '@/app/components/ui/input';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/app/components/ui/tooltip';
 import { BusinessAddressInputEnum } from '@/app/types/enums/BusinessAddressInputEnum';
 import { showToastError } from '@/app/utils/showToastMessage';
 
@@ -83,16 +89,25 @@ export default function BusinessAddressFormField({
             <BusinessAddressTooltip
               businessAddressInputType={businessAddressInputType}
             />
-            <Button
-              className='absolute right-0 top-0 h-fit py-1.5 text-black'
-              size='icon'
-              variant='ghost'
-              onClick={() =>
-                handleInputTypeChange(BusinessAddressInputEnum.MANUAL)
-              }
-            >
-              <Hand size={20} />
-            </Button>
+            <TooltipProvider delayDuration={200}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type='button'
+                    className='absolute right-0 top-0 h-fit py-1.5 text-black'
+                    size='icon'
+                    variant='ghost'
+                    aria-label='Enter address and coordinates manually'
+                    onClick={() =>
+                      handleInputTypeChange(BusinessAddressInputEnum.MANUAL)
+                    }
+                  >
+                    <PencilLine size={20} />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Enter address manually</TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </FormLabel>
           <FormControl>
             <div className='relative'>
