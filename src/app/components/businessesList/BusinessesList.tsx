@@ -52,14 +52,11 @@ export default function BusinessesList({
     );
 
     setIsPageReady(true);
-
-    return () => {
-      dispatch(resetPagination());
-    };
   }, [dispatch, pageIndex, pageSize]);
 
   useEffect(() => {
     return () => {
+      dispatch(resetPagination());
       dispatch(resetBusinessFilters());
     };
   }, [dispatch]);
