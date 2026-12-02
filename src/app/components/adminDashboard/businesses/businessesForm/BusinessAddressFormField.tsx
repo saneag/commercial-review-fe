@@ -1,9 +1,8 @@
-import { useMemo } from 'react';
-import { fromAddress, setKey, setLanguage, setRegion } from 'react-geocode';
+import { KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 
 import { debounce } from 'lodash';
-import { Loader2, PencilLine } from 'lucide-react';
+import { Loader2, MapPin, PencilLine } from 'lucide-react';
 
 import BusinessAddressTooltip from '@/app/components/adminDashboard/businesses/businessesForm/BusinessAddressTooltip';
 import RequiredFieldStar from '@/app/components/RequiredFieldStar';
@@ -22,12 +21,12 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/app/components/ui/tooltip';
+import { useLazySearchAddressesQuery } from '@/app/redux/features/geocodingApi/geocodingApi';
 import { BusinessAddressInputEnum } from '@/app/types/enums/BusinessAddressInputEnum';
-import { showToastError } from '@/app/utils/showToastMessage';
+import { AddressSuggestionType } from '@/app/types/geocoding/AddressSuggestionType';
 
-setKey(process.env.NEXT_PUBLIC_GOOGLE_API_KEY as string);
-setLanguage('ro');
-setRegion('md');
+const MIN_QUERY_LENGTH = 3;
+const SEARCH_DELAY_MS = 400;
 
 interface BusinessAddressFormFieldProps {
   businessAddressInputType: BusinessAddressInputEnum;
@@ -43,35 +42,101 @@ export default function BusinessAddressFormField({
   isLoading,
 }: BusinessAddressFormFieldProps) {
   const form = useFormContext();
+  const [searchAddresses] = useLazySearchAddressesQuery();
 
-  const handleAddressSearch = (address: string, onChange: any) => {
-    setIsLoading(true);
-    onChange(address);
-    if (address.length) {
-      debounceSearch(address);
-    } else {
-      setIsLoading(false);
-    }
-  };
+  const [suggestions, setSuggestions] = useState<AddressSuggestionType[]>([]);
+  const [isOpen, setIsOpen] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const latestRequest = useRef(0);
 
-  const searchAddress = async (address: string) => {
-    try {
-      const response = await fromAddress(address);
-      form.setValue('address', {
-        street: response.results[0].formatted_address,
-        latitude: String(response.results[0].geometry.location.lat),
-        longitude: String(response.results[0].geometry.location.lng),
-      });
-    } catch (error) {
-      showToastError('Address not found');
-    }
-    setIsLoading(false);
-  };
+  const coordinatesError = form.formState.errors.address as
+    | { latitude?: unknown }
+    | undefined;
+  const needsSelection =
+    Boolean(form.watch('address.street')) &&
+    !form.watch('address.latitude') &&
+    Boolean(coordinatesError?.latitude);
 
-  const debounceSearch = useMemo(
-    () => debounce((address: string) => searchAddress(address), 2000),
-    []
+  const runSearch = useMemo(
+    () =>
+      debounce(async (text: string) => {
+        const requestId = ++latestRequest.current;
+
+        try {
+          const results = await searchAddresses(text, true).unwrap();
+          if (requestId !== latestRequest.current) return;
+
+          setSuggestions(results);
+          setHasSearched(true);
+          setActiveIndex(-1);
+          setIsOpen(true);
+        } catch {
+          if (requestId !== latestRequest.current) return;
+
+          setSuggestions([]);
+          setIsOpen(false);
+        } finally {
+          if (requestId === latestRequest.current) setIsLoading(false);
+        }
+      }, SEARCH_DELAY_MS),
+    [searchAddresses, setIsLoading]
   );
+
+  useEffect(() => () => runSearch.cancel(), [runSearch]);
+
+  const handleInputChange = (text: string, onChange: (v: string) => void) => {
+    onChange(text);
+    // A typed address needs a fresh pick, otherwise it would keep the old coordinates.
+    form.setValue('address.latitude', '');
+    form.setValue('address.longitude', '');
+
+    if (text.trim().length < MIN_QUERY_LENGTH) {
+      latestRequest.current++;
+      runSearch.cancel();
+      setSuggestions([]);
+      setHasSearched(false);
+      setIsOpen(false);
+      setIsLoading(false);
+
+      return;
+    }
+
+    setIsLoading(true);
+    runSearch(text.trim());
+  };
+
+  const selectSuggestion = (suggestion: AddressSuggestionType) => {
+    form.setValue(
+      'address',
+      {
+        street: suggestion.label,
+        latitude: String(suggestion.latitude),
+        longitude: String(suggestion.longitude),
+      },
+      { shouldValidate: true }
+    );
+    setSuggestions([]);
+    setHasSearched(false);
+    setIsOpen(false);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (!isOpen || suggestions.length === 0) return;
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setActiveIndex((index) => (index + 1) % suggestions.length);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActiveIndex((index) => (index <= 0 ? suggestions.length : index) - 1);
+    } else if (event.key === 'Enter' && activeIndex >= 0) {
+      event.preventDefault();
+      selectSuggestion(suggestions[activeIndex]);
+    } else if (event.key === 'Escape') {
+      setIsOpen(false);
+    }
+  };
 
   return (
     <FormField
@@ -114,10 +179,18 @@ export default function BusinessAddressFormField({
               <Input
                 id='street'
                 value={field.value}
+                autoComplete='off'
+                role='combobox'
+                aria-expanded={isOpen}
+                aria-controls='address-suggestions'
+                placeholder='Start typing an address'
                 className='w-full nm-flat-white-sm focus-visible:ring-1 focus-visible:ring-blue-500'
                 onChange={({ target }) =>
-                  handleAddressSearch(target.value, field.onChange)
+                  handleInputChange(target.value, field.onChange)
                 }
+                onKeyDown={handleKeyDown}
+                onBlur={() => setIsOpen(false)}
+                onFocus={() => suggestions.length > 0 && setIsOpen(true)}
               />
               {isLoading && (
                 <Loader2
@@ -125,8 +198,46 @@ export default function BusinessAddressFormField({
                   className='absolute right-2.5 top-2.5 animate-spin'
                 />
               )}
+              {isOpen && (
+                <ul
+                  id='address-suggestions'
+                  role='listbox'
+                  className='absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-md border bg-white py-1 shadow-lg'
+                >
+                  {suggestions.length === 0 && hasSearched && (
+                    <li className='px-3 py-2 text-sm text-gray-500'>
+                      No addresses found. Try other words or enter it manually.
+                    </li>
+                  )}
+                  {suggestions.map((suggestion, index) => (
+                    <li
+                      key={`${suggestion.label}-${index}`}
+                      role='option'
+                      aria-selected={index === activeIndex}
+                      className={`flex cursor-pointer items-start gap-2 px-3 py-2 text-sm hover:bg-gray-100 ${
+                        index === activeIndex ? 'bg-gray-100' : ''
+                      }`}
+                      onMouseDown={(event) => {
+                        event.preventDefault();
+                        selectSuggestion(suggestion);
+                      }}
+                    >
+                      <MapPin
+                        size={16}
+                        className='mt-0.5 shrink-0 text-gray-400'
+                      />
+                      <span>{suggestion.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </FormControl>
+          {needsSelection && (
+            <p className='text-sm font-medium text-destructive'>
+              Pick an address from the suggestions or enter it manually.
+            </p>
+          )}
           <FormMessage />
         </FormItem>
       )}

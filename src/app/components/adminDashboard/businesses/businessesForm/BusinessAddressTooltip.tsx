@@ -18,13 +18,13 @@ export default function BusinessAddressTooltip({
   const content =
     businessAddressInputType === BusinessAddressInputEnum.AUTO ? (
       <p>
-        Addresses are searched using google maps search engine. If you have some
-        trouble finding the address please change the address input type.
+        Start typing an address and pick one of the suggestions (OpenStreetMap
+        data). If you can&apos;t find it, switch to manual input.
       </p>
     ) : (
       <p>
-        In manual input you can add the address manually. Please fill all the
-        fields using google maps. Sorry for the inconvenience.
+        In manual input you fill in the street and the coordinates yourself. You
+        can copy the coordinates from any map.
       </p>
     );
 

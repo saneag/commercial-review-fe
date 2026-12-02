@@ -40,7 +40,6 @@
     "react": "^18",
     "react-device-detect": "^2.2.3",
     "react-dom": "^18",
-    "react-geocode": "^1.0.0-alpha.1",
     "react-hook-form": "^7.49.3",
     "react-images-uploading": "^3.1.7",
     "react-jwt": "^1.2.0",
