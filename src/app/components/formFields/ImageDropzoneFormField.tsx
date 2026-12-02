@@ -69,7 +69,9 @@ export default function ImageDropzoneFormField({
       render={({ field: { onChange } }) => (
         <FormItem className='flex flex-col items-center'>
           {displayLabel && (
-            <FormLabel className='self-start'>{displayLabel}</FormLabel>
+            <FormLabel className='self-start text-lg text-gray-500'>
+              {displayLabel}
+            </FormLabel>
           )}
           <FormControl>
             <div

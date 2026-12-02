@@ -53,16 +53,18 @@ export default function BusinessAddressInputManual({
           </Tooltip>
         </TooltipProvider>
       </div>
-      <InputFormField
-        label='address.latitude'
-        displayLabel='Latitude'
-        isRequired
-      />
-      <InputFormField
-        label='address.longitude'
-        displayLabel='Longitude'
-        isRequired
-      />
+      <div className='grid gap-4 sm:grid-cols-2'>
+        <InputFormField
+          label='address.latitude'
+          displayLabel='Latitude'
+          isRequired
+        />
+        <InputFormField
+          label='address.longitude'
+          displayLabel='Longitude'
+          isRequired
+        />
+      </div>
     </div>
   );
 }
