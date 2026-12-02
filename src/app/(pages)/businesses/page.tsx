@@ -3,16 +3,21 @@
 import BusinessesList from '@/app/components/businessesList/BusinessesList';
 import FiltersCard from '@/app/components/filters';
 import FiltersDisplay from '@/app/components/filters/FiltersDisplay';
+import SortDropdown from '@/app/components/SortDropdown';
+import { businessSortOptions } from '@/app/constants/sortDropdownOptions';
 import useBusinessFilterAccordionItemsList from '@/app/hooks/useBusinessFilterAccordionItemsList';
 import useBusinessFiltersDisplayList from '@/app/hooks/useBusinessFiltersDisplayList';
 import {
   resetBusinessFilters,
   setBusinessSearchFilter,
+  setBusinessSortFilter,
 } from '@/app/redux/features/slices/businessFilterSlice';
+import { useAppSelector } from '@/app/redux/store';
 import { DisplayFilterType } from '@/app/types/filter/EntityFilterType';
 import { FilterAccordionItemType } from '@/app/types/filter/FilterAccordionItemType';
 
 export default function Businesses() {
+  const filter = useAppSelector((state) => state.businessFilter);
   const filterAccordionItems: FilterAccordionItemType[] =
     useBusinessFilterAccordionItemsList();
 
@@ -27,6 +32,19 @@ export default function Businesses() {
             <FiltersDisplay filters={businessFiltersDisplay} />
           }
           resetFilters={resetBusinessFilters}
+          activeFiltersCount={
+            businessFiltersDisplay
+              .flatMap((filter) => filter.filterValues)
+              .filter((value) => value.label !== 'All').length
+          }
+          sortControl={
+            <SortDropdown
+              sortBy={filter.sort.sortBy}
+              sortDirection={filter.sort.sortDirection}
+              sortOptions={businessSortOptions}
+              setSortFilter={setBusinessSortFilter}
+            />
+          }
           filterAccordionItems={filterAccordionItems}
           setSearchFilter={setBusinessSearchFilter}
           searchPlaceholder='Search businesses'

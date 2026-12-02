@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+import { MessageSquare } from 'lucide-react';
+
 import { useParams } from 'next/navigation';
 
 import ListTypeChangeButtons from '@/app/components/ListTypeChangeButtons';
@@ -74,16 +76,17 @@ export default function ReviewsList({
         className={`mb-2 flex justify-between gap-2 px-2 pt-6 ${reviews && reviews.totalCount === 0 && 'flex-col'}`}
       >
         {showAllReviewsLink && <p className='text-2xl'>Reviews</p>}
-        {reviews && reviews.totalCount === 0 && <p>No reviews yet</p>}
         {showAllReviewsLink && <ShowAllReviewsLink />}
         {showListTypeChangeButtons && (
           <div className='flex w-full flex-wrap-reverse justify-between gap-3 max-sm:justify-center'>
-            <SortDropdown
-              sortBy={filter.sort.sortBy}
-              sortDirection={filter.sort.sortDirection}
-              sortOptions={reviewSortOptions}
-              setSortFilter={setReviewSortFilter}
-            />
+            <div className='max-lg:hidden'>
+              <SortDropdown
+                sortBy={filter.sort.sortBy}
+                sortDirection={filter.sort.sortDirection}
+                sortOptions={reviewSortOptions}
+                setSortFilter={setReviewSortFilter}
+              />
+            </div>
             <ListTypeChangeButtons
               listType={listType}
               setListType={setListType}
@@ -102,7 +105,13 @@ export default function ReviewsList({
               )
           )}
       </div>
-      {reviews && page.pageSize > 3 && (
+      {isSuccess && reviews.items.length === 0 && (
+        <div className='flex flex-col items-center gap-2 rounded-xl bg-gray-100 py-16 text-gray-500'>
+          <MessageSquare size={40} />
+          <p>No reviews yet</p>
+        </div>
+      )}
+      {reviews && reviews.items.length > 0 && page.pageSize > 3 && (
         <ListPagination
           totalPages={reviews.totalPages}
           hasNextPage={reviews.hasNext}

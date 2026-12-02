@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+import { Store } from 'lucide-react';
+
 import { useSearchParams } from 'next/navigation';
 
 import BusinessCard from '@/app/components/businessesList/businessCard/BusinessCard';
@@ -75,13 +77,15 @@ export default function BusinessesList() {
 
   return (
     <div className='space-y-4'>
-      <div className='flex flex-wrap-reverse items-center justify-between gap-3 pr-3 max-sm:justify-center'>
-        <SortDropdown
-          sortBy={filter.sort.sortBy}
-          sortDirection={filter.sort.sortDirection}
-          sortOptions={businessSortOptions}
-          setSortFilter={setBusinessSortFilter}
-        />
+      <div className='flex flex-wrap-reverse items-center justify-end gap-3 pr-3 max-sm:justify-center'>
+        <div className='max-lg:hidden'>
+          <SortDropdown
+            sortBy={filter.sort.sortBy}
+            sortDirection={filter.sort.sortDirection}
+            sortOptions={businessSortOptions}
+            setSortFilter={setBusinessSortFilter}
+          />
+        </div>
         <ListTypeChangeButtons listType={listType} setListType={setListType} />
       </div>
       <div
@@ -92,7 +96,13 @@ export default function BusinessesList() {
             <BusinessCard key={business.id} business={business} />
           ))}
       </div>
-      {businesses && (
+      {isSuccess && businesses.items.length === 0 && (
+        <div className='flex flex-col items-center gap-2 rounded-xl bg-gray-100 py-16 text-gray-500'>
+          <Store size={40} />
+          <p>No businesses found</p>
+        </div>
+      )}
+      {businesses && businesses.items.length > 0 && (
         <ListPagination
           totalPages={businesses.totalPages}
           hasNextPage={businesses.hasNext}

@@ -1,5 +1,3 @@
-import { useEffect, useState } from 'react';
-
 import { ArrowDownNarrowWide, ArrowUpNarrowWide } from 'lucide-react';
 
 import { Button } from '@/app/components/ui/button';
@@ -29,33 +27,9 @@ export default function SortDropdown<T>({
   sortOptions,
   setSortFilter,
 }: SortDropdownProps<T>) {
-  const [audio, setAudio] = useState<HTMLAudioElement>();
-  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
   const dispatch = useAppDispatch();
 
   const handleSelectChange = (value: string) => {
-    if (value === '-1') {
-      if (!audio) return;
-
-      if (!isMusicPlaying) {
-        const start = () => {
-          audio.play();
-          setIsMusicPlaying(true);
-        };
-
-        start();
-      } else {
-        const stop = () => {
-          audio.pause();
-          setIsMusicPlaying(false);
-        };
-
-        stop();
-      }
-
-      return;
-    }
-
     dispatch(setSortFilter({ sortBy: Number(value), sortDirection }));
   };
 
@@ -71,23 +45,8 @@ export default function SortDropdown<T>({
     );
   };
 
-  useEffect(() => {
-    if (!audio) return;
-
-    audio.addEventListener('ended', () => setIsMusicPlaying(false));
-
-    return () => {
-      audio.removeEventListener('ended', () => setIsMusicPlaying(false));
-    };
-  }, [audio]);
-
-  useEffect(() => {
-    setAudio(new Audio('/assets/shit.mp3'));
-  }, []);
-
   return (
     <div className='flex items-center gap-2'>
-      <p className='whitespace-nowrap'>Sort By: </p>
       <Select
         value={String(sortBy)}
         onValueChange={(value) => handleSelectChange(value)}
@@ -95,7 +54,7 @@ export default function SortDropdown<T>({
         <SelectTrigger className='gap-1'>
           <SelectValue />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent onCloseAutoFocus={(e) => e.preventDefault()}>
           {sortOptions.map((option) => (
             <SelectItem key={option.value} value={option.value.toString()}>
               {option.label}

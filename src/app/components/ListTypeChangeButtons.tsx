@@ -15,28 +15,27 @@ export default function ListTypeChangeButtons({
   const listTypeButtons = [
     {
       type: ListType.List,
-      icon: <Rows3 color='white' />,
+      icon: <Rows3 size={18} />,
       onClick: () => setListType(ListType.List),
     },
     {
       type: ListType.Grid,
-      icon: <Grid2X2 color='white' />,
+      icon: <Grid2X2 size={18} />,
       onClick: () => setListType(ListType.Grid),
     },
   ];
 
   return (
     <div className='flex items-center gap-3 max-md:hidden'>
-      <p>Display Type</p>
       {listTypeButtons.map((button, index) => (
         <Button
           key={index}
-          variant='ghost'
+          variant='outline'
           size='icon'
-          className={`hover:nm-flat-purple-500-sm ${
+          className={`p-2 ${
             button.type === listType
-              ? 'nm-flat-purple-500-sm'
-              : 'nm-flat-purple-400-sm'
+              ? 'border-purple-500 bg-purple-50 text-purple-600'
+              : ''
           }`}
           onClick={button.onClick}
         >
