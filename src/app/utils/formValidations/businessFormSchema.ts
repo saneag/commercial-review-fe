@@ -1,6 +1,7 @@
 import z from 'zod';
 
 import { CategoryFilterEnum } from '@/app/types/enums/CategoryFilterEnum';
+import { imageFileSchema } from '@/app/utils/formValidations/imageFileSchema';
 
 export const businessCreateFormSchema = z.object({
   title: z
@@ -22,7 +23,7 @@ export const businessCreateFormSchema = z.object({
       message: 'Short description must be less than 500 characters',
     }),
   fullDescription: z.string().optional(),
-  logo: z.any(),
+  logo: imageFileSchema,
   address: z.object({
     street: z
       .string({
