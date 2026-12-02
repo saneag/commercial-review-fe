@@ -45,19 +45,31 @@ export default function BusinessImageUpload() {
                 }) => (
                   <div className='upload__image-wrapper space-y-5'>
                     <div className='space-y-3'>
-                      <Button
-                        type='button'
-                        variant='outline'
-                        className='flex h-20 w-full items-center gap-2'
-                        style={isDragging ? { color: 'red' } : undefined}
+                      <div
+                        role='button'
+                        tabIndex={0}
+                        aria-label='Add business images'
+                        className={`flex h-28 w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed text-sm text-gray-500 outline-none transition hover:border-gray-400 hover:bg-gray-50 focus-visible:ring-2 ${
+                          isDragging
+                            ? 'border-[#1db354] bg-green-50 text-[#1db354]'
+                            : 'border-gray-300'
+                        }`}
                         onClick={onImageUpload}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            onImageUpload();
+                          }
+                        }}
                         {...dragProps}
                       >
-                        <div>
-                          <Upload size={16} />
-                        </div>
-                        <span>Click or Drop here</span>
-                      </Button>
+                        <Upload size={24} />
+                        <span>
+                          {isDragging
+                            ? 'Drop to upload'
+                            : 'Click or drop images here'}
+                        </span>
+                      </div>
                       <div className='flex w-full justify-end'>
                         {imageList.length > 0 && (
                           <Button
@@ -90,17 +102,18 @@ export default function BusinessImageUpload() {
                               width={0}
                               height={0}
                               sizes='100vw'
-                              className='size-40'
+                              className='size-28 cursor-pointer rounded-xl object-cover'
                               onClick={() => {
                                 setShowBigImage(true);
                                 setImageId(index);
                               }}
                             />
                             <Button
-                              className='absolute right-1 top-1 size-fit p-1'
+                              className='absolute right-1 top-1 size-fit p-1.5'
                               type='button'
                               variant='destructive'
                               size='icon'
+                              aria-label='Remove image'
                               onClick={(e) => {
                                 e.stopPropagation();
                                 onImageRemove(index);

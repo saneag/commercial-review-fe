@@ -13,18 +13,23 @@ import {
   FormControl,
   FormField,
   FormItem,
+  FormLabel,
   FormMessage,
 } from '@/app/components/ui/form';
 
-interface AvatarDropzoneFormFieldProps {
+interface ImageDropzoneFormFieldProps {
   label: string;
+  displayLabel?: string;
+  ariaLabel?: string;
   isDisabled?: boolean;
 }
 
-export default function AvatarDropzoneFormField({
+export default function ImageDropzoneFormField({
   label,
+  displayLabel,
+  ariaLabel = 'Change picture',
   isDisabled,
-}: AvatarDropzoneFormFieldProps) {
+}: ImageDropzoneFormFieldProps) {
   const form = useFormContext();
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -63,11 +68,14 @@ export default function AvatarDropzoneFormField({
       name={label}
       render={({ field: { onChange } }) => (
         <FormItem className='flex flex-col items-center'>
+          {displayLabel && (
+            <FormLabel className='self-start'>{displayLabel}</FormLabel>
+          )}
           <FormControl>
             <div
               role='button'
               tabIndex={isDisabled ? -1 : 0}
-              aria-label='Change profile picture'
+              aria-label={ariaLabel}
               className={`group relative size-40 rounded-full outline-none ring-offset-2 transition focus-visible:ring-2 ${
                 isDisabled ? '' : 'cursor-pointer'
               } ${isDragging ? 'scale-105 ring-4 ring-[#1db354]' : ''}`}
@@ -86,7 +94,10 @@ export default function AvatarDropzoneFormField({
               onDrop={(e) => handleDrop(e, onChange)}
             >
               <Avatar className='size-40'>
-                <AvatarImage src={preview} className='object-cover' />
+                <AvatarImage
+                  src={preview || undefined}
+                  className='object-cover'
+                />
                 <AvatarFallback className='bg-gray-200 text-gray-500'>
                   <Camera size={40} />
                 </AvatarFallback>
@@ -111,7 +122,7 @@ export default function AvatarDropzoneFormField({
                   type='button'
                   variant='destructive'
                   size='icon'
-                  aria-label='Remove profile picture'
+                  aria-label='Remove picture'
                   onClick={(e) => {
                     e.stopPropagation();
                     form.setValue(label, '', { shouldValidate: true });

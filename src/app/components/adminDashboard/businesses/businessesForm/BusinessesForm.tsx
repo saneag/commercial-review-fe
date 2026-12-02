@@ -9,7 +9,7 @@ import BusinessAddressFormField from '@/app/components/adminDashboard/businesses
 import BusinessAddressInputManual from '@/app/components/adminDashboard/businesses/businessesForm/BusinessAddressInputManual';
 import BusinessCategorySelect from '@/app/components/adminDashboard/businesses/businessesForm/BusinessCategorySelect';
 import BusinessImageUpload from '@/app/components/adminDashboard/businesses/businessesForm/BusinessImageUpload';
-import ImageInputFormField from '@/app/components/formFields/ImageInputFormField';
+import ImageDropzoneFormField from '@/app/components/formFields/ImageDropzoneFormField';
 import InputFormField from '@/app/components/formFields/InputFormField';
 import TextareaFormField from '@/app/components/formFields/TextareaFormField';
 import { Button } from '@/app/components/ui/button';
@@ -117,10 +117,10 @@ export default function BusinessesForm({
                 <BusinessCategorySelect />
               </div>
               <div className='w-full space-y-4 md:w-[48%]'>
-                <ImageInputFormField
+                <ImageDropzoneFormField
                   label='logo'
-                  displayLabel='Business Logo'
-                  className='flex flex-wrap justify-center gap-3 max-sm:text-center'
+                  displayLabel='Main image'
+                  ariaLabel='Change business logo'
                 />
                 <BusinessImageUpload />
               </div>

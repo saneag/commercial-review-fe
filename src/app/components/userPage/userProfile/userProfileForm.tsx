@@ -5,7 +5,7 @@ import { FormProvider, useForm } from 'react-hook-form';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import AvatarDropzoneFormField from '@/app/components/formFields/AvatarDropzoneFormField';
+import ImageDropzoneFormField from '@/app/components/formFields/ImageDropzoneFormField';
 import InputFormField from '@/app/components/formFields/InputFormField';
 import { Button } from '@/app/components/ui/button';
 import { Form } from '@/app/components/ui/form';
@@ -73,7 +73,11 @@ export default function UserProfileForm() {
           className='flex flex-col items-center gap-4'
         >
           <div className='flex w-full flex-col items-center gap-10'>
-            <AvatarDropzoneFormField label='avatar' isDisabled={!isEdit} />
+            <ImageDropzoneFormField
+              label='avatar'
+              ariaLabel='Change profile picture'
+              isDisabled={!isEdit}
+            />
             <div className='w-full max-w-[300px] space-y-4'>
               <InputFormField
                 label='firstName'
