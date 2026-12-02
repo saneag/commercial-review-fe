@@ -1,4 +1,4 @@
-import { UserType } from '@/app/types/user/UserType';
+import { PublicUserType } from '@/app/types/user/UserType';
 
 export interface BaseCommentType {
   text: string;
@@ -9,7 +9,7 @@ export interface BaseCommentType {
 export interface CommentType extends BaseCommentType {
   id: number;
   isCommentOfBusinessOwner: boolean;
-  author: UserType;
+  author: PublicUserType;
   createdDate: Date;
   updatedDate: Date;
   likesCount: number;

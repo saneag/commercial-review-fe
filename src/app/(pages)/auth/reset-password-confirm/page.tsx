@@ -1,7 +1,9 @@
 'use client';
 
+import { Suspense } from 'react';
+
 import { Loader2 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 import AuthForm from '@/app/components/auth/components/AuthForm';
 import OtpInputField from '@/app/components/OtpInputField';
@@ -10,14 +12,16 @@ import { AuthFormSchemaState } from '@/app/types/auth/AuthSchemaType';
 import { ResetPasswordConfirmType } from '@/app/types/auth/AuthType';
 import { ResetPasswordConfirmFieldType } from '@/app/types/auth/FormFieldsType';
 import { resetPasswordConfirmFormSchema } from '@/app/utils/formValidations/authFormSchema';
+import { showToastSuccess } from '@/app/utils/showToastMessage';
 
-export default function ResetPasswordConfirm() {
+function ResetPasswordConfirmForm() {
   const router = useRouter();
-  const [resetPasswordConfirm, { isLoading, isError }] =
+  const email = useSearchParams().get('email') ?? '';
+  const [resetPasswordConfirm, { isLoading }] =
     useResetPasswordConfirmMutation();
 
   const defaultValues: ResetPasswordConfirmType = {
-    email: '',
+    email,
     password: '',
     confirmPassword: '',
     resetPasswordCode: '',
@@ -42,7 +46,8 @@ export default function ResetPasswordConfirm() {
 
   const onSubmit = async (data: AuthFormSchemaState) => {
     try {
-      await resetPasswordConfirm({ ...data });
+      await resetPasswordConfirm({ ...data }).unwrap();
+      showToastSuccess('Password updated. You can now log in.');
       router.push('/auth/login');
     } catch (error) {}
   };
@@ -62,5 +67,13 @@ export default function ResetPasswordConfirm() {
         <OtpInputField name='resetPasswordCode' />
       </AuthForm>
     </div>
+  );
+}
+
+export default function ResetPasswordConfirm() {
+  return (
+    <Suspense>
+      <ResetPasswordConfirmForm />
+    </Suspense>
   );
 }

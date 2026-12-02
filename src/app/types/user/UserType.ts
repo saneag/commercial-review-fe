@@ -6,10 +6,14 @@ export interface BaseUserType {
   email: string;
 }
 
-export interface UserType extends BaseUserType {
+export interface PublicUserType {
   id: number;
+  firstName: string;
+  lastName: string;
   avatarPath: string;
 }
+
+export interface UserType extends BaseUserType, PublicUserType {}
 
 export interface UserTimeoutType {
   until: string | null;

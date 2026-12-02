@@ -5,7 +5,7 @@ import {
   ResetPasswordConfirmType,
   ResetPasswordType,
 } from '@/app/types/auth/AuthType';
-import { UserIdentityType, UserType } from '@/app/types/user/UserType';
+import { PublicUserType, UserIdentityType } from '@/app/types/user/UserType';
 
 const userApiWithTag = apiSlice.enhanceEndpoints({
   addTagTypes: ['User'],
@@ -13,11 +13,11 @@ const userApiWithTag = apiSlice.enhanceEndpoints({
 
 export const userApi = userApiWithTag.injectEndpoints({
   endpoints: (builder) => ({
-    getUsers: builder.query<UserType[], void>({
+    getUsers: builder.query<PublicUserType[], void>({
       query: () => '/users',
       providesTags: ['User'],
     }),
-    getUser: builder.query<UserType, number>({
+    getUser: builder.query<PublicUserType, number>({
       query: (id) => `/users/${id}`,
       providesTags: ['User'],
     }),
@@ -63,6 +63,12 @@ export const userApi = userApiWithTag.injectEndpoints({
       extraOptions: {
         maxRetries: 1,
       },
+    }),
+    verifyResetCode: builder.query<void, { email: string; code: string }>({
+      query: ({ email, code }) => ({
+        url: '/users/verify-reset-code',
+        params: { email, code },
+      }),
     }),
     resetPasswordConfirm: builder.mutation<
       void,
@@ -113,6 +119,7 @@ export const {
   useLogoutUserMutation,
   useRegisterUserMutation,
   useResetPasswordMutation,
+  useLazyVerifyResetCodeQuery,
   useResetPasswordConfirmMutation,
   useUpdateUserMutation,
   useDeleteUserMutation,

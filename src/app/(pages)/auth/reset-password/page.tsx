@@ -28,9 +28,11 @@ export default function ResetPassword() {
 
   const onSubmit = async (data: AuthFormSchemaState) => {
     try {
-      await resetPassword(data);
-      showToastSuccess('Password reset code sent to your email.');
-      router.push('/auth/reset-password-confirm');
+      await resetPassword(data).unwrap();
+      showToastSuccess('If an account exists, a code was sent.');
+      router.push(
+        `/auth/reset-password-confirm?email=${encodeURIComponent(data.email)}`
+      );
     } catch (error) {}
   };
   return (

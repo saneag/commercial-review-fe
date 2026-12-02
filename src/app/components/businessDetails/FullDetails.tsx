@@ -3,6 +3,7 @@ import { useParams } from 'next/navigation';
 import { ScrollArea } from '@/app/components/ui/scroll-area';
 import { Separator } from '@/app/components/ui/separator';
 import { useGetBusinessQuery } from '@/app/redux/features/businessApi/businessApi';
+import { sanitizeHtml } from '@/app/utils/sanitizeHtml';
 
 export default function FullDetails() {
   const { businessId } = useParams();
@@ -19,7 +20,7 @@ export default function FullDetails() {
             <ScrollArea className='scrollbar-thumb-rounded-full scrollbar-track-rounded-full h-fit max-h-[20rem] overflow-y-auto pl-3 scrollbar-thin scrollbar-track-slate-100 scrollbar-thumb-slate-400'>
               <div
                 className='pr-4'
-                dangerouslySetInnerHTML={{ __html: business.fullDescription }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(business.fullDescription) }}
               />
             </ScrollArea>
             <Separator className='mt-2 bg-gray-300' />

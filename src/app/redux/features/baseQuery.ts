@@ -5,6 +5,7 @@ import {
   resetUserOnLogout,
   setSession,
 } from '@/app/redux/features/slices/userSlice';
+import { showToastError } from '@/app/utils/showToastMessage';
 
 // Auth tokens are HttpOnly cookies, sent automatically with same-origin requests.
 const baseQuery = fetchBaseQuery({
@@ -66,6 +67,10 @@ const baseQueryWithReAuth = async (args: any, api: any, extraOptions: any) => {
         api.dispatch(resetUserOnLogout());
       }
     }
+  }
+
+  if (result.error?.status === 429) {
+    showToastError('Too many attempts. Please wait a moment and try again.');
   }
 
   // Client errors (401, 403, 404...) won't change on retry; only retry network/5xx failures.
