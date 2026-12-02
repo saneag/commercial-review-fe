@@ -165,7 +165,7 @@ function StatisticsPage() {
                 >
                   <div className='flex flex-wrap items-center justify-between gap-2'>
                     <Link
-                      href={`/businesses/${review.businessId}/reviews`}
+                      href={`/businesses/${review.businessId}`}
                       className='font-semibold hover:underline'
                     >
                       {review.businessTitle}

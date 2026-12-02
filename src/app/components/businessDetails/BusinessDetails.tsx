@@ -6,7 +6,7 @@ import FullDetails from '@/app/components/businessDetails/FullDetails';
 import Description from '@/app/components/businessDetails/ShortDetails';
 import ImageCarousel from '@/app/components/ImageCarousel';
 import ReportButton from '@/app/components/report/ReportButton';
-import ReviewsList from '@/app/components/reviewsList/ReviewsList';
+import InfiniteReviewsList from '@/app/components/reviewsList/InfiniteReviewsList';
 import TimeoutGuard from '@/app/components/TimeoutGuard';
 import { Button } from '@/app/components/ui/button';
 import { useIsTimedOut } from '@/app/hooks/useIsTimedOut';
@@ -79,7 +79,7 @@ export default function BusinessDetails() {
         </div>
         <div className='space-y-3'>
           <div className='flex w-full lg:w-8/12'>
-            <ReviewsList showAllReviewsLink />
+            <InfiniteReviewsList />
           </div>
         </div>
       </div>

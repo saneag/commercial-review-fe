@@ -100,7 +100,7 @@ export default function MyComments() {
                       {comment.likesCount}
                     </span>
                     <Link
-                      href={`/businesses/${businessId}/reviews`}
+                      href={`/businesses/${businessId}`}
                       className='text-blue-500'
                     >
                       View reviews

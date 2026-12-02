@@ -54,17 +54,17 @@ const describe = (n: NotificationType) => {
     case NotificationTypeEnum.ReviewCommented:
       return {
         text: `${actor} commented on your review of ${business}`,
-        href: `/businesses/${n.businessId}/reviews`,
+        href: `/businesses/${n.businessId}`,
       };
     case NotificationTypeEnum.ReviewLiked:
       return {
         text: `${actor} liked your review of ${business}`,
-        href: `/businesses/${n.businessId}/reviews`,
+        href: `/businesses/${n.businessId}`,
       };
     case NotificationTypeEnum.CommentLiked:
       return {
         text: `${actor} liked your comment on ${business}`,
-        href: `/businesses/${n.businessId}/reviews`,
+        href: `/businesses/${n.businessId}`,
       };
     case NotificationTypeEnum.ReportReceived:
       return {
