@@ -4,31 +4,37 @@ import { splitFullName } from '@/app/utils/splitFullName';
 
 export const firstName = z
   .string({
-    invalid_type_error: 'Invalid first name format.',
-    required_error: 'First name is required.',
+    error: (issue) =>
+      issue.input === undefined
+        ? 'First name is required.'
+        : 'Invalid first name format.',
   })
   .min(1, { message: 'First name is required.' })
   .max(50, { message: 'First name must be less than 50 characters.' });
 
 export const lastName = z
   .string({
-    invalid_type_error: 'Invalid last name format.',
-    required_error: 'Last name is required.',
+    error: (issue) =>
+      issue.input === undefined
+        ? 'Last name is required.'
+        : 'Invalid last name format.',
   })
   .max(50, { message: 'Last name must be less than 50 characters.' });
 
 export const name = z
   .string({
-    invalid_type_error: 'Invalid name format.',
-    required_error: 'Name is required.',
+    error: (issue) =>
+      issue.input === undefined ? 'Name is required.' : 'Invalid name format.',
   })
   .trim()
   .min(1, { message: 'Name is required.' });
 
 export const email = z
   .string({
-    invalid_type_error: 'Invalid email format.',
-    required_error: 'Email is required.',
+    error: (issue) =>
+      issue.input === undefined
+        ? 'Email is required.'
+        : 'Invalid email format.',
   })
   .email({ message: 'Email is required.' })
   .min(1, { message: 'Email is required.' })
@@ -36,16 +42,20 @@ export const email = z
 
 const password = z
   .string({
-    invalid_type_error: 'Invalid password format.',
-    required_error: 'Password is required.',
+    error: (issue) =>
+      issue.input === undefined
+        ? 'Password is required.'
+        : 'Invalid password format.',
   })
   .min(1, { message: 'Password is required.' })
   .max(50, { message: 'Password must be less than 50 characters.' });
 
 const advancedPassword = z
   .string({
-    invalid_type_error: 'Invalid password format.',
-    required_error: 'Password is required.',
+    error: (issue) =>
+      issue.input === undefined
+        ? 'Password is required.'
+        : 'Invalid password format.',
   })
   .min(1, { message: 'Password is required.' })
   .max(50, { message: 'Password must be less than 50 characters.' })
@@ -107,8 +117,8 @@ export const resetPasswordConfirmFormSchema = z
     confirmPassword: z.string(),
     resetPasswordCode: z
       .string({
-        invalid_type_error: 'Code is required.',
-        required_error: 'Code is required.',
+        error: (issue) =>
+          issue.input === undefined ? 'Code is required.' : 'Code is required.',
       })
       .min(6, { message: 'Code is required.' })
       .max(6, { message: 'Code is required.' }),

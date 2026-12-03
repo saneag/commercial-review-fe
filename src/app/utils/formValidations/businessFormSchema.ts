@@ -6,8 +6,8 @@ import { imageFileSchema } from '@/app/utils/formValidations/imageFileSchema';
 export const businessCreateFormSchema = z.object({
   title: z
     .string({
-      invalid_type_error: 'Title is required',
-      required_error: 'Title is required',
+      error: (issue) =>
+        issue.input === undefined ? 'Title is required' : 'Title is required',
     })
     .min(1, { message: 'Title must is required' })
     .max(255, {
@@ -15,8 +15,10 @@ export const businessCreateFormSchema = z.object({
     }),
   shortDescription: z
     .string({
-      invalid_type_error: 'Short description is required',
-      required_error: 'Short description is required',
+      error: (issue) =>
+        issue.input === undefined
+          ? 'Short description is required'
+          : 'Short description is required',
     })
     .min(1, { message: 'Short description is required' })
     .max(500, {
@@ -27,27 +29,35 @@ export const businessCreateFormSchema = z.object({
   address: z.object({
     street: z
       .string({
-        invalid_type_error: 'Street is required',
-        required_error: 'Street is required',
+        error: (issue) =>
+          issue.input === undefined
+            ? 'Street is required'
+            : 'Street is required',
       })
       .min(1, { message: 'Street is required' }),
     latitude: z
       .string({
-        invalid_type_error: 'Latitude is required',
-        required_error: 'Latitude is required',
+        error: (issue) =>
+          issue.input === undefined
+            ? 'Latitude is required'
+            : 'Latitude is required',
       })
       .min(1, { message: 'Latitude is required' }),
     longitude: z
       .string({
-        invalid_type_error: 'Longitude is required',
-        required_error: 'Longitude is required',
+        error: (issue) =>
+          issue.input === undefined
+            ? 'Longitude is required'
+            : 'Longitude is required',
       })
       .min(1, { message: 'Longitude is required' }),
   }),
   category: z
     .nativeEnum(CategoryFilterEnum, {
-      invalid_type_error: 'Category is required',
-      required_error: 'Category is required',
+      error: (issue) =>
+        issue.input === undefined
+          ? 'Category is required'
+          : 'Category is required',
     })
     .refine((value) => value !== CategoryFilterEnum.ALL, {
       message: 'Category is required',

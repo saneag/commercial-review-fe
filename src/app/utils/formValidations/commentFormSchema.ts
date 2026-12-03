@@ -11,14 +11,18 @@ export const commentCreateFormSchema = z.object({
     }),
   businessId: z.coerce
     .number({
-      invalid_type_error: 'Business id is required!',
-      required_error: 'Business id is required!',
+      error: (issue) =>
+        issue.input === undefined
+          ? 'Business id is required!'
+          : 'Business id is required!',
     })
     .int(),
   reviewAuthorId: z.coerce
     .number({
-      invalid_type_error: 'Author id is required!',
-      required_error: 'Author id is required!',
+      error: (issue) =>
+        issue.input === undefined
+          ? 'Author id is required!'
+          : 'Author id is required!',
     })
     .int(),
 });
