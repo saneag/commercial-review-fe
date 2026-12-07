@@ -78,6 +78,10 @@
     "typescript": "^5"
   },
   "overrides": {
-    "postcss": "$postcss"
+    "postcss": "$postcss",
+    "tailwindcss-neumorphism": {
+      "tailwindcss": "$tailwindcss"
+    },
+    "rimraf": "^6.1.4"
   }
 }
