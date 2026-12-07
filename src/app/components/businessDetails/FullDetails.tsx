@@ -20,7 +20,9 @@ export default function FullDetails() {
             <ScrollArea className='scrollbar-thumb-rounded-full scrollbar-track-rounded-full h-fit max-h-[20rem] overflow-y-auto pl-3 scrollbar-thin scrollbar-track-slate-100 scrollbar-thumb-slate-400'>
               <div
                 className='pr-4'
-                dangerouslySetInnerHTML={{ __html: sanitizeHtml(business.fullDescription) }}
+                dangerouslySetInnerHTML={{
+                  __html: sanitizeHtml(business.fullDescription),
+                }}
               />
             </ScrollArea>
             <Separator className='mt-2 bg-gray-300' />

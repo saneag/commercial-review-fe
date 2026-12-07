@@ -8,7 +8,7 @@ function buildCsp(nonce: string) {
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`,
     "style-src 'self' 'unsafe-inline'",
-    'img-src \'self\' data: blob: https://interconblobstorage.blob.core.windows.net',
+    "img-src 'self' data: blob: https://interconblobstorage.blob.core.windows.net",
     "font-src 'self' data:",
     `connect-src 'self'${isDev ? ' ws:' : ''}`,
     'frame-ancestors https://sanea.dev',
