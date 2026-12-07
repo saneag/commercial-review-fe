@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 import { debounce } from 'lodash';
 import { X } from 'lucide-react';
@@ -26,8 +26,14 @@ export default function SearchInput({
     debouncedSearch(value);
   };
 
+  const onSearchRef = useRef(onSearch);
+
+  useEffect(() => {
+    onSearchRef.current = onSearch;
+  }, [onSearch]);
+
   const debouncedSearch = useMemo(
-    () => debounce((value) => onSearch(value), 400),
+    () => debounce((value) => onSearchRef.current(value), 400),
     []
   );
 
